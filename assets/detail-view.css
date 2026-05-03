@@ -1,0 +1,107 @@
+/* ========================================
+   📄 kreativekabbage kosubmit portal lite - DETAIL VIEW STYLES
+   Styles for Entry Detail Page & Sidebar Integrations (Lite Version)
+   ======================================== */
+
+/* --- Card & Layout --- */
+.kopor-detail-card.collapsible .kopor-card-header {
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    user-select: none;
+    transition: background 0.2s ease;
+}
+
+.kopor-detail-card.collapsible .kopor-card-header:hover {
+    background: var(--kopor-light-bg, #f9f9f9);
+    margin: -20px -20px 0 -20px;
+    padding: 20px;
+    border-radius: var(--kopor-radius-card, 8px) var(--kopor-radius-card, 8px) 0 0;
+}
+
+.kopor-card-header h3 {
+    margin: 0;
+    display: flex;
+    align-items: center;
+}
+
+.kopor-collapse-icon {
+    font-size: 18px;
+    color: var(--kopor-secondary-accent, #666);
+    transition: transform 0.3s ease;
+    margin-left: 10px;
+}
+
+.kopor-collapse-icon.collapsed {
+    transform: rotate(-90deg);
+}
+
+.kopor-card-content {
+    margin-top: 15px;
+}
+
+/* --- Sidebar Typography & Spacing --- */
+.kopor-meta-divider {
+    margin-top: 12px; 
+    padding-top: 12px; 
+    border-top: 1px solid var(--kopor-border-color, rgba(0,0,0,0.1));
+}
+
+.kopor-helper-text {
+    margin-top: 8px; 
+    font-size: 12px; 
+    color: var(--kopor-text-color, #333); 
+    opacity: 0.7;
+}
+
+/* --- Collapse & Expand Controls (Pill Button Style) --- */
+.kopor-collapse-controls {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px; 
+    margin-bottom: 15px;
+}
+
+/* Base Pill Style */
+.kopor-collapse-controls a.kopor-expand-all,
+.kopor-collapse-controls a.kopor-collapse-all {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--kopor-secondary-accent, #4b5563);
+    background-color: var(--kopor-light-bg, #f8f9fa);
+    border: 1px solid var(--kopor-border-color, #e9ecef);
+    padding: 6px 14px;
+    border-radius: 20px; /* Creates the pill shape */
+    text-decoration: none;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+}
+
+/* Add tiny directional arrows before the text */
+.kopor-collapse-controls a.kopor-expand-all::before {
+    content: "▼";
+    font-size: 9px;
+    margin-right: 6px;
+    opacity: 0.7;
+}
+
+.kopor-collapse-controls a.kopor-collapse-all::before {
+    content: "▲";
+    font-size: 9px;
+    margin-right: 6px;
+    opacity: 0.7;
+}
+
+/* Hover State - Lights up with primary accent */
+.kopor-collapse-controls a.kopor-expand-all:hover,
+.kopor-collapse-controls a.kopor-collapse-all:hover {
+    color: var(--kopor-primary-accent, #c7ae6a);
+    border-color: var(--kopor-primary-accent, #c7ae6a);
+    background-color: var(--kopor-site-bg, #ffffff);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}

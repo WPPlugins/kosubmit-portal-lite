@@ -1,0 +1,68 @@
+/* ========================================
+   🎨 kreativekabbage kosubmit portal lite - CSS VARIABLES (LITE)
+   ======================================== */
+:root {
+    /* Main Colors */
+    --kopor-primary-accent: #c7ae6a;
+    --kopor-secondary-accent: #2c3e50;
+    --kopor-text-color: #333333;
+    --kopor-text-color-rgb: 51, 51, 51;
+    --kopor-site-bg: #ffffff;
+    --kopor-light-bg: #f8f9fa;
+    --kopor-border-color: #e2e8f0;
+    
+    /* Layout & Spacing */
+    --kopor-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --kopor-container-max-width: 1600px;
+    --kopor-container-padding: 50px 40px 40px 40px;
+    --kopor-grid-gap: 30px;
+    --kopor-sidebar-width-list: 300px;
+    --kopor-sidebar-width-detail: 400px;
+    --kopor-radius-card: 12px;
+    --kopor-card-padding: 25px;
+
+    /* Shadows */
+    --kopor-shadow-light: 0 2px 8px rgba(0, 0, 0, 0.04);
+    --kopor-shadow-medium: 0 8px 24px rgba(0, 0, 0, 0.08);
+
+    /* Buttons */
+    --kopor-btn-primary-bg: #c7ae6a;
+    --kopor-btn-primary-text: #ffffff;
+    --kopor-btn-secondary-bg: transparent;
+    --kopor-btn-secondary-text: #2c3e50;
+    --kopor-btn-padding: 10px 20px;
+    --kopor-btn-border-radius: 6px;
+    
+    /* Destructive / Danger Actions */
+    --kopor-danger-color: #dc3545;
+    --kopor-danger-hover-bg: #ffeef0;
+    --kopor-danger-hover-text: #c82333;
+
+    /* Inputs */
+    --kopor-input-border: #e2e8f0;
+    --kopor-focus-ring: rgba(199, 174, 106, 0.15);
+
+    /* Status Colors */
+    --kopor-status-new-bg: #e3f2fd;
+    --kopor-status-new-text: #2980b9;
+    --kopor-status-in-process-bg: #fff3cd;
+    --kopor-status-in-process-text: #856404;
+    --kopor-status-awaiting-docs-bg: #fdecea;
+    --kopor-status-awaiting-docs-text: #e74c3c;
+    --kopor-status-awaiting-review-bg: #e8f5e9;
+    --kopor-status-awaiting-review-text: #c0392b;
+    --kopor-status-complete-bg: #d4edda;
+    --kopor-status-complete-text: #27ae60;
+    --kopor-status-docs-review-bg: #e1bee7;
+    --kopor-status-docs-review-text: #2e7d32;
+    --kopor-status-final-review-bg: #c8e6c9;
+    --kopor-status-final-review-text: #1b5e20;
+    --kopor-status-on-hold-bg: #f8f9fa;
+    --kopor-status-on-hold-text: #6c757d;
+    --kopor-status-cancelled-bg: #f1f3f5;
+    --kopor-status-cancelled-text: #adb5bd;
+    --kopor-status-invoice-issued-bg: #e0f2f1;
+    --kopor-status-invoice-issued-text: #00695c;
+    --kopor-status-payment-received-bg: #e8eaf6;
+    --kopor-status-payment-received-text: #283593;
+}
