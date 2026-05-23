@@ -2,8 +2,8 @@
 Contributors: kreativekabbage
 Tags: forminator, client portal, submission manager, customer portal, client dashboard, frontend portal, staff portal, application tracking, status tracking, task management, workflow
 Requires at least: 6.8
-Tested up to: 6.9
-Stable tag: 12.1.7
+Tested up to: 7.0
+Stable tag: 12.1.8
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -64,6 +64,9 @@ kreativekabbage kosubmit portal lite displays live, real-time data. You **must**
 3. Client Portal Submission History
 
 == Changelog ==
+
+= 12.1.8 =
+* Tested with WordPress version 7.0
 
 = 12.1.7 =
 * Compliance: Completely rebranded the plugin to "kosubmit portal lite" to strictly adhere to WordPress.org trademark and naming guidelines.
