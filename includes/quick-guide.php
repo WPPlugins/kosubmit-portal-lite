@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - Quick Guide & Upgrade Page
- * Version: 12.1.8 (Compliant)
+ * Version: 12.1.9 (Compliant)
  * Renders the "Quick Guide" setup instructions and the dedicated "Upgrade" tab.
  */
 

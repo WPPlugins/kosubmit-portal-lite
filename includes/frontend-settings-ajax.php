@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - Frontend Settings AJAX Handlers
- * Version: 12.1.8 (Compliant)
+ * Version: 12.1.9 (Compliant)
  * Handles all settings management from the frontend portal (admin dashboard view)
  */
 

@@ -44,7 +44,8 @@
 .kopor-staff-info p {
     margin: 0;
     font-size: 13px;
-    color: rgba(var(--kopor-text-color-rgb), 0.7);
+    color: inherit;
+    opacity: 0.7;
 }
 
 .kopor-staff-actions {

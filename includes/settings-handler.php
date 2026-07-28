@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - Settings & Core Helpers Handler
- * Version: 12.1.8 (Compliant)
+ * Version: 12.1.9 (Compliant)
  * Provides and manages default field mappings, roles, and UI helper functions.
  */
 

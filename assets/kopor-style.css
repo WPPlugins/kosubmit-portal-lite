@@ -1,13 +1,11 @@
 /* ========================================
-   🎨 V12.1.8: kosubmit portal lite STYLESHEET
-   Theme-Independent (Includes Mobile & Alignment Fixes)
+   🎨 V12.1.10: kosubmit portal lite STYLESHEET
    ======================================== */
 
 /* --- Core Layout & Grid --- */
 .kopor-main-column { grid-column: 1 !important; min-width: 0; padding: 0 !important; }
 .kopor-sidebar-column { grid-column: 2 !important; min-width: 0; height: auto; min-height: 100%; }
 
-/* Main Wrappers */
 .kopor-list-with-sidebar {
     display: grid;
     grid-template-columns: 1fr var(--kopor-sidebar-width-list, 300px);
@@ -39,7 +37,7 @@
     max-width: var(--kopor-container-max-width, 1600px);
     margin: 0 auto;
     padding: 0 !important;
-    color: var(--kopor-text-color);
+    color: inherit;
 }
 
 /* Headings & Text Spacing */
@@ -48,14 +46,15 @@
 .kopor-entry-detail-page h2:first-child {
     margin-top: 0 !important;
     margin-bottom: 30px !important;
-    color: var(--kopor-text-color);
-    font-family: var(--kopor-font-family);
+    color: inherit;
+    font-family: inherit;
 }
 
-.kopor-list-main > p { margin-bottom: 20px; color: var(--kopor-text-color); }
+.kopor-list-main > p { margin-bottom: 20px; color: inherit; }
 
 .kopor-card-description {
-    color: rgba(var(--kopor-text-color-rgb), 0.7);
+    color: inherit;
+    opacity: 0.7;
     font-size: 14px;
     margin-bottom: 20px;
     line-height: 1.5;
@@ -96,15 +95,9 @@
     font-size: 13px;
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    color: rgba(var(--kopor-text-color-rgb), 0.6);
+    color: inherit;
+    opacity: 0.6;
     font-weight: 600;
-}
-
-.kopor-stat-icon {
-    font-size: 24px;
-    margin-bottom: 12px;
-    opacity: 0.3;
-    color: var(--kopor-text-color);
 }
 
 /* --- Status Filters --- */
@@ -165,11 +158,11 @@
     justify-content: space-between;
     align-items: center;
     transition: all 0.2s ease;
-    color: var(--kopor-text-color);
+    color: inherit;
 }
 
-.kopor-filter-toggle:hover { background: var(--kopor-site-bg); }
-.kopor-filter-toggle h3 { margin: 0; font-size: 15px; font-weight: 600; color: var(--kopor-text-color); }
+.kopor-filter-toggle:hover { background: rgba(128,128,128,0.12); }
+.kopor-filter-toggle h3 { margin: 0; font-size: 15px; font-weight: 600; color: inherit; }
 .kopor-filter-toggle-icon { font-size: 18px; transition: transform 0.2s ease; }
 .kopor-filter-toggle.active .kopor-filter-toggle-icon { transform: rotate(180deg); }
 
@@ -181,7 +174,6 @@
 
 .kopor-filter-content.show { max-height: 1200px; } 
 
-/* Fixes the "Double Card" issue when filter is expanded */
 .kopor-filter-toggle.active {
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
@@ -194,7 +186,7 @@
     border-top-right-radius: 0;
     border-top: none;
     margin-top: 0;
-    box-shadow: none; /* Removes the inner shadow so it looks like one card */
+    box-shadow: none; 
 }
 
 /* --- Cards & Containers --- */
@@ -217,36 +209,33 @@
     font-size: 18px;
     font-weight: 700;
     margin-bottom: 15px;
-    color: var(--kopor-text-color);
+    color: inherit;
     border-bottom: none;
 }
 
 .kopor-detail-card h4 {
     margin-top: 0;
     margin-bottom: 15px;
-    color: var(--kopor-text-color);
+    color: inherit;
 }
 
 /* ========================================
-   UNIFIED DESIGN SYSTEM (LITE)
+   UNIFIED BUTTON SYSTEM
    ======================================== */
-
-/* --- Unified Button System --- */
 .kopor-btn {
-    display: inline-flex;
+    display: inline-flex !important;
     align-items: center;
     justify-content: center;
     text-align: center;
-    font-size: 14px;
-    padding: var(--kopor-btn-padding, 10px 20px);
-    border-radius: var(--kopor-btn-border-radius, 6px);
-    font-weight: 600;
+    font-size: 14px !important;
+    padding: var(--kopor-btn-padding, 10px 20px) !important;
+    border-radius: var(--kopor-btn-border-radius, 6px) !important;
+    font-weight: 600 !important;
     letter-spacing: 0.3px;
     transition: all 0.2s ease;
-    border: 1px solid transparent;
     cursor: pointer;
-    text-decoration: none;
-    line-height: 1.4;
+    text-decoration: none !important;
+    line-height: 1.4 !important;
     margin-top: 10px;
     margin-right: 10px;
 }
@@ -254,76 +243,92 @@
 .kopor-btn:hover { 
     transform: translateY(-1px); 
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); 
-    text-decoration: none; 
+    text-decoration: none !important; 
 }
 .kopor-btn:active { transform: scale(0.98); }
 .kopor-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
 
-/* Primary Button */
+/* Primary Button (Forced to override Neve's defaults) */
 .kopor-btn-primary {
-    background: var(--kopor-btn-primary-bg);
+    background-color: var(--kopor-btn-primary-bg) !important;
     color: var(--kopor-btn-primary-text) !important;
+    border: 2px solid var(--kopor-btn-primary-bg) !important;
 }
 .kopor-btn-primary:hover:not(:disabled) {
-    filter: brightness(1.05);
+    background-color: var(--kopor-btn-primary-hover-bg) !important;
+    color: var(--kopor-btn-primary-hover-text) !important;
+    border: 2px solid var(--kopor-btn-primary-hover-bg) !important;
 }
 
-/* Secondary Button */
+/* Secondary Button (Settings, Logout, Filter) */
 .kopor-btn-secondary {
-    background: var(--kopor-btn-secondary-bg);
-    color: var(--kopor-btn-secondary-text);
-    border-color: rgba(var(--kopor-text-color-rgb), 0.2);
+    background-color: transparent !important;
+    color: inherit !important;
+    border: 2px solid var(--kopor-border-color) !important;
 }
 .kopor-btn-secondary:hover:not(:disabled) {
-    background: rgba(var(--kopor-text-color-rgb), 0.05);
+    background-color: var(--kopor-primary-accent) !important;
+    color: var(--kopor-btn-primary-text) !important;
+    border: 2px solid var(--kopor-primary-accent) !important;
 }
 
 /* Danger Button (Destructive Actions) */
 .kopor-btn-danger {
-    background-color: transparent;
-    color: var(--kopor-danger-color);
+    background-color: transparent !important;
+    color: var(--kopor-danger-color) !important;
+    border: 2px solid var(--kopor-border-color) !important;
     margin-top: 0;
     margin-right: 0;
 }
 .kopor-btn-danger:hover:not(:disabled) {
-    background-color: var(--kopor-danger-hover-bg);
-    color: var(--kopor-danger-hover-text);
-    border-color: #ffc8cf;
+    background-color: var(--kopor-danger-hover-bg) !important;
+    color: var(--kopor-danger-hover-text) !important;
+    border: 2px solid var(--kopor-danger-color) !important;
 }
 
-/* Size Modifiers */
-.kopor-btn-sm {
-    padding: 6px 12px;
-    font-size: 13px;
-}
+.kopor-btn-sm { padding: 6px 12px !important; font-size: 13px !important; }
 
 /* --- Unified Form Inputs --- */
 .kopor-input {
     width: 100%;
+    box-sizing: border-box !important; /* Prevents padding from pushing text out of bounds */
+    min-height: 40px;
+    height: auto !important; /* Allows dropdowns to breathe based on theme line-height */
     padding: 10px 12px;
-    background-color: var(--kopor-site-bg);
-    border: 1px solid var(--kopor-input-border);
+    line-height: 1.5 !important;
+    background-color: var(--kopor-solid-bg) !important;
+    border: 1px solid var(--kopor-input-border) !important;
     border-radius: 4px;
-    color: var(--kopor-text-color);
+    color: inherit !important;
+    font-family: inherit;
     font-size: 14px;
     transition: all 0.2s ease;
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.02);
+}
+
+select.kopor-input {
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+    vertical-align: middle;
+}
+
+select.kopor-input option {
+    background-color: var(--kopor-solid-bg);
+    color: inherit;
+    padding: 10px;
 }
 
 .kopor-input:focus {
-    outline: none;
-    border-color: var(--kopor-primary-accent);
-    box-shadow: 0 0 0 3px var(--kopor-focus-ring);
+    outline: none !important;
+    border-color: var(--kopor-primary-accent) !important;
+    box-shadow: 0 0 0 2px var(--kopor-focus-ring) !important;
 }
 
-textarea.kopor-input {
-    resize: vertical;
-    min-height: 80px;
-}
+textarea.kopor-input { resize: vertical; min-height: 80px; }
 
 /* --- Unified Empty States --- */
 .kopor-empty-state {
-    color: rgba(var(--kopor-text-color-rgb), 0.6);
+    color: inherit;
+    opacity: 0.6;
     font-style: italic;
     font-size: 13px;
     padding: 20px 30px;
@@ -338,7 +343,7 @@ textarea.kopor-input {
 
 /* --- List View --- */
 .kopor-submissions-list {
-    background: var(--kopor-site-bg);
+    background: transparent;
     border: 1px solid var(--kopor-border-color);
     border-radius: var(--kopor-radius-card, 12px);
     overflow: hidden;
@@ -348,7 +353,6 @@ textarea.kopor-input {
 
 .kopor-list-header {
     display: grid;
-    /* Updated 6-Column Grid adapted for the ultra-compact status pill */
     grid-template-columns: 80px 2fr 1.5fr 1.2fr 100px 130px;
     gap: 15px;
     padding: 15px 20px;
@@ -357,13 +361,12 @@ textarea.kopor-input {
     font-weight: 700;
     font-size: 0.9em;
     text-transform: uppercase;
-    color: var(--kopor-text-color);
+    color: inherit;
     letter-spacing: 0.5px;
 }
 
 .kopor-list-row {
     display: grid;
-    /* Must match the header! */
     grid-template-columns: 80px 2fr 1.5fr 1.2fr 100px 130px;
     gap: 15px;
     padding: 15px 20px;
@@ -371,8 +374,8 @@ textarea.kopor-input {
     align-items: center; 
     transition: all 0.15s ease;
     position: relative;
-    background: var(--kopor-site-bg);
-    color: var(--kopor-text-color);
+    background: transparent;
+    color: inherit;
 }
 
 .kopor-list-row:last-child { border-bottom: none; }
@@ -397,15 +400,11 @@ textarea.kopor-input {
     box-shadow: var(--kopor-shadow-light);
 }
 
-.kopor-list-cell { 
-    min-width: 0; 
-    overflow: hidden; 
-    text-overflow: ellipsis; 
-}
+.kopor-list-cell { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 .kopor-list-cell-id { font-weight: 700; color: var(--kopor-primary-accent); }
-.kopor-list-cell-client { font-weight: 500; color: var(--kopor-text-color); }
-.kopor-list-cell-date { font-size: 0.9em; color: rgba(var(--kopor-text-color-rgb), 0.7); }
+.kopor-list-cell-client { font-weight: 500; color: inherit; }
+.kopor-list-cell-date { font-size: 0.9em; color: inherit; opacity: 0.7; }
 
 .kopor-list-cell-status { 
     display: flex !important;
@@ -421,13 +420,11 @@ textarea.kopor-input {
     height: 100%;
 }
 
-.kopor-list-cell-action .kopor-btn {
-    margin: 0 !important;
-}
+.kopor-list-cell-action .kopor-btn { margin: 0 !important; }
 
 /* --- Overview Grid --- */
 .kopor-overview-card .kopor-detail-grid {
-    background: linear-gradient(135deg, var(--kopor-light-bg) 0%, rgba(var(--kopor-text-color-rgb), 0.05) 100%);
+    background: var(--kopor-light-bg);
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 25px;
@@ -437,10 +434,10 @@ textarea.kopor-input {
 }
 
 .kopor-detail-item {
-    background: var(--kopor-site-bg);
+    background: transparent;
     padding: 15px;
     border-radius: 6px;
-    border: 1px solid rgba(var(--kopor-text-color-rgb), 0.08);
+    border: 1px solid var(--kopor-border-color);
     transition: all 0.2s ease;
     display: flex;
     flex-direction: column;
@@ -454,7 +451,8 @@ textarea.kopor-input {
 
 .kopor-detail-item strong {
     font-weight: 700;
-    color: rgba(var(--kopor-text-color-rgb), 0.7);
+    color: inherit;
+    opacity: 0.7;
     font-size: 0.9em;
     text-transform: uppercase;
 }
@@ -462,7 +460,7 @@ textarea.kopor-input {
 .kopor-detail-item span {
     font-size: 1.1em;
     font-weight: 500;
-    color: var(--kopor-text-color);
+    color: inherit;
 }
 
 /* --- Tables --- */
@@ -472,7 +470,7 @@ textarea.kopor-input {
     border-radius: 8px;
     overflow: hidden;
     font-size: 14px;
-    background: var(--kopor-site-bg);
+    background: transparent;
 }
 
 .kopor-detail-table tr, .kopor-linked-table td {
@@ -482,31 +480,28 @@ textarea.kopor-input {
 .kopor-detail-table td, .kopor-linked-table td {
     padding: 14px 16px;
     vertical-align: top;
-    color: var(--kopor-text-color);
+    color: inherit;
 }
 
 .kopor-detail-table td.kopor-meta-key, .kopor-linked-table th {
     font-weight: 600;
     font-size: 0.85em;
     letter-spacing: 0.3px;
-    color: rgba(var(--kopor-text-color-rgb), 0.7);
+    color: inherit;
+    opacity: 0.7;
     background: var(--kopor-light-bg);
 }
 
-.kopor-linked-table thead {
-    background: var(--kopor-light-bg);
-}
+.kopor-linked-table thead { background: var(--kopor-light-bg); }
 
 .kopor-linked-table th {
     padding: 12px 15px;
     text-align: left;
     border-bottom: 2px solid var(--kopor-border-color);
-    color: var(--kopor-text-color);
+    color: inherit;
 }
 
-.kopor-linked-table tbody tr:hover {
-    background: rgba(var(--kopor-text-color-rgb), 0.03);
-}
+.kopor-linked-table tbody tr:hover { background: var(--kopor-light-bg); }
 
 /* File Links */
 .kopor-file-links { display: flex; flex-direction: column; gap: 8px; }
@@ -527,8 +522,6 @@ textarea.kopor-input {
     align-items: center;
     justify-content: center;
     text-align: center;
-    
-    /* Restored spacious padding for the Entry Detail view */
     padding: 8px 12px; 
     font-size: 11px; 
     border-radius: 6px;
@@ -536,10 +529,9 @@ textarea.kopor-input {
     letter-spacing: 0.5px;
     text-transform: uppercase;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-    color: #ffffff;
+    color: inherit;
     line-height: 1.2;
     transition: all 0.2s ease;
-    
     max-width: 100%;
     white-space: normal; 
     word-wrap: break-word;
@@ -550,32 +542,26 @@ textarea.kopor-input {
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
 }
 
-/* NEW: Compact Badge specifically for Dashboard Tables */
 .kopor-badge-compact {
     padding: 6px 12px;
     font-size: 12px;
-    border-radius: 20px; /* Gives it the circular pill shape */
+    border-radius: 20px;
     min-width: 50px;
     letter-spacing: 0;
     white-space: nowrap;
 }
 
-/* Badge Colors - Mapped to Variables */
 .kopor-status-new { background: var(--kopor-status-new-bg); color: var(--kopor-status-new-text) !important; }
 .kopor-status-in_process { background: var(--kopor-status-in-process-bg); color: var(--kopor-status-in-process-text) !important; }
 .kopor-status-awaiting_client_docs { background: var(--kopor-status-awaiting-docs-bg); color: var(--kopor-status-awaiting-docs-text) !important; }
 .kopor-status-awaiting_client_review { background: var(--kopor-status-awaiting-review-bg); color: var(--kopor-status-awaiting-review-text) !important; }
 .kopor-status-complete { background: var(--kopor-status-complete-bg); color: var(--kopor-status-complete-text) !important; }
 .kopor-status-complete::after { content: '✓'; margin-left: 6px; font-weight: bold; }
-/* Hide the checkmark on the ultra-compact version to save space */
 .kopor-badge-compact.kopor-status-complete::after { content: none; }
-
 .kopor-status-docs_under_review { background: var(--kopor-status-docs-review-bg); color: var(--kopor-status-docs-review-text) !important; }
 .kopor-status-final_review { background: var(--kopor-status-final-review-bg); color: var(--kopor-status-final-review-text) !important; }
 .kopor-status-on_hold { background: var(--kopor-status-on-hold-bg); color: var(--kopor-status-on-hold-text) !important; }
 .kopor-status-cancelled { background: var(--kopor-status-cancelled-bg); color: var(--kopor-status-cancelled-text) !important; text-decoration: line-through; }
-
-/* Application Stage Badges */
 .kopor-status-badge.kopor-status-new_application { background: var(--kopor-status-new-bg); color: var(--kopor-status-new-text) !important; }
 .kopor-status-badge.kopor-status-invoice_issued { background: var(--kopor-status-invoice-issued-bg); color: var(--kopor-status-invoice-issued-text) !important; }
 .kopor-status-badge.kopor-status-payment_received { background: var(--kopor-status-payment-received-bg); color: var(--kopor-status-payment-received-text) !important; }
@@ -589,7 +575,7 @@ textarea.kopor-input {
 .kopor-notes-form {
     margin-bottom: 2em;
     padding: 1.2em;
-    background: var(--kopor-light-bg);
+    background: transparent;
     border: 1px solid var(--kopor-border-color);
     border-radius: 8px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
@@ -606,19 +592,19 @@ textarea.kopor-input {
 .kopor-filter-form .kopor-input {
     width: auto;
     min-width: 140px;
-    height: 40px;
+    height: auto !important; /* Overrides the rigid height */
     margin: 0;
 }
 
 .kopor-filter-form .kopor-btn {
     flex: 0 0 auto;
-    height: 40px;
+    min-height: 40px;
     margin: 0;
 }
 
 /* --- Sidebar Cards --- */
 .kopor-sidebar-card {
-    background: var(--kopor-site-bg);
+    background: transparent;
     border: 1px solid var(--kopor-border-color);
     border-radius: 8px;
     padding: 20px;
@@ -629,15 +615,15 @@ textarea.kopor-input {
 .kopor-sidebar-card h3 {
     font-size: 16px;
     font-weight: 600;
-    color: var(--kopor-text-color);
+    color: inherit;
     border-bottom: 2px solid var(--kopor-border-color);
     padding-bottom: 10px;
     margin-bottom: 15px;
 }
 
 .kopor-sidebar-profile { text-align: center; }
-.kopor-sidebar-profile .user-name { font-size: 16px; font-weight: 600; margin-bottom: 5px; color: var(--kopor-text-color); }
-.kopor-sidebar-profile .user-email { font-size: 13px; color: rgba(var(--kopor-text-color-rgb), 0.6); margin-bottom: 15px; }
+.kopor-sidebar-profile .user-name { font-size: 16px; font-weight: 600; margin-bottom: 5px; color: inherit; }
+.kopor-sidebar-profile .user-email { font-size: 13px; color: inherit; opacity: 0.6; margin-bottom: 15px; }
 .kopor-sidebar-profile .profile-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .kopor-sidebar-profile .profile-actions .kopor-btn { flex: 1 1 calc(50% - 5px); min-width: 0; margin: 0; }
 
@@ -661,7 +647,7 @@ textarea.kopor-input {
 }
 
 .kopor-note-item {
-    background: var(--kopor-site-bg);
+    background: transparent;
     border-left: 4px solid var(--kopor-primary-accent);
     padding: 15px;
     margin-bottom: 15px;
@@ -682,38 +668,45 @@ textarea.kopor-input {
     padding: 8px 12px;
     border: 1px solid var(--kopor-border-color);
     border-radius: 4px;
-    color: var(--kopor-text-color);
-    background: var(--kopor-site-bg);
+    color: inherit;
+    background: transparent;
     text-decoration: none;
 }
 
 .kopor-pagination a:hover { background: var(--kopor-light-bg); color: var(--kopor-primary-accent); }
-.kopor-pagination a.current { font-weight: 700; background: var(--kopor-primary-accent); color: #ffffff; }
+.kopor-pagination a.current { font-weight: 700; background: var(--kopor-primary-accent); color: var(--kopor-btn-primary-text); }
 
-/* --- Tab Navigation --- */
+/* --- MODERN TAB NAVIGATION --- */
 .kopor-tab-nav {
-    border-bottom: 2px solid var(--kopor-border-color);
+    border-bottom: 1px solid var(--kopor-border-color);
     margin-bottom: 20px;
     display: flex;
+    gap: 15px; 
 }
 
 .kopor-tab-button {
-    padding: 10px 15px;
-    margin-right: 5px;
-    background: var(--kopor-light-bg);
-    color: var(--kopor-text-color);
-    border-radius: 4px 4px 0 0;
+    padding: 10px 0;
+    background: transparent !important;
+    color: inherit;
+    opacity: 0.6;
+    border: none !important;
+    border-bottom: 2px solid transparent !important;
     cursor: pointer;
-    border: 1px solid transparent;
+    transition: all 0.2s ease;
+    font-size: 15px;
+    border-radius: 0 !important;
+}
+
+.kopor-tab-button:hover {
+    opacity: 1;
+    color: var(--kopor-primary-accent);
 }
 
 .kopor-tab-button.active {
-    border-bottom: 2px solid var(--kopor-site-bg);
-    background: var(--kopor-site-bg);
-    color: var(--kopor-primary-accent);
+    opacity: 1;
+    color: var(--kopor-primary-accent) !important;
     font-weight: 600;
-    border: 1px solid var(--kopor-border-color);
-    border-bottom-color: var(--kopor-site-bg);
+    border-bottom: 2px solid var(--kopor-primary-accent) !important;
 }
 
 .kopor-tab-content { display: none; }
@@ -736,11 +729,11 @@ textarea.kopor-input {
 }
 
 .kopor-toast {
-    background: var(--kopor-site-bg, #ffffff);
-    color: var(--kopor-text-color, #333333);
+    background: var(--kopor-solid-bg);
+    color: var(--kopor-theme-text);
     padding: 14px 24px;
     border-radius: 6px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
     font-size: 14px;
     font-weight: 600;
     min-width: 320px;
@@ -778,13 +771,13 @@ textarea.kopor-input {
 
 /* --- Full Page Messages --- */
 .kopor-login-message, .kopor-message-card {
-    background: var(--kopor-site-bg);
+    background: transparent;
     border: 1px solid var(--kopor-border-color);
     border-radius: 8px;
     padding: 60px 40px;
     text-align: center;
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-    color: var(--kopor-text-color);
+    color: inherit;
 }
 
 .kopor-login-message p, .kopor-message-card p {
@@ -793,10 +786,7 @@ textarea.kopor-input {
     margin-right: auto;
 }
 
-.kopor-login-required {
-    max-width: 600px;
-    margin: 60px auto;
-}
+.kopor-login-required { max-width: 600px; margin: 60px auto; }
 
 /* --- Modals --- */
 .kopor-modal-overlay {
@@ -808,8 +798,8 @@ textarea.kopor-input {
 }
 
 .kopor-modal-content {
-    background: var(--kopor-site-bg);
-    color: var(--kopor-text-color);
+    background: var(--kopor-solid-bg);
+    color: var(--kopor-theme-text);
     padding: 30px;
     border-radius: 8px;
     max-width: 600px;
@@ -820,131 +810,74 @@ textarea.kopor-input {
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
 }
 
-/* 1. The Parent: Give it the height and tell it to center its child */
-.kopor-modal-inner {
-    width: 100%;
-    min-height: 250px; /* Move the height restriction here */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
+.kopor-modal-inner { width: 100%; min-height: 250px; display: flex; align-items: center; justify-content: center; }
 
-/* 2. The Child (#kopor-profile-disabled-modal): Tell it to stack its text and fill the parent */
 .kopor-modal-inner .kopor-hidden-form-container { 
     display: flex !important; 
     flex-direction: column;
     justify-content: center;
     align-items: center;
     width: 100%;
-    height: 100%; /* Forces it to fill the 250px parent */
+    height: 100%; 
     padding: 20px;
     box-sizing: border-box;
-    margin: 0; /* Prevents theme margins from pushing it down */
+    margin: 0; 
 }
 
-/* The top-right 'X' button (Direct child selector prevents conflict with internal buttons) */
 .kopor-modal-content > .kopor-modal-close {
     position: absolute; 
     top: 15px; 
     right: 15px;
     font-size: 24px; 
     font-weight: bold; 
-    color: #aaa;
+    color: inherit;
+    opacity: 0.5;
     cursor: pointer; 
     border: none; 
     background: transparent;
     padding: 0; 
     line-height: 1; 
-    transition: color 0.2s ease;
+    transition: opacity 0.2s ease, color 0.2s ease;
     z-index: 10;
 }
 
 .kopor-modal-content > .kopor-modal-close:hover {
+    opacity: 1;
     color: var(--kopor-danger-color);
 }
 
 .kopor-hidden-form-container { display: none !important; }
 
-
-/* Ensure the inner wrapper doesn't restrict the height */
-.kopor-modal-inner {
-    width: 100%;
-    display: flex;
-}
-
 /* --- Loading Spinner --- */
-.kopor-loading {
-    display: flex; align-items: center; justify-content: center;
-    padding: 60px 20px;
-    color: rgba(var(--kopor-text-color-rgb), 0.5);
-}
-
+.kopor-loading { display: flex; align-items: center; justify-content: center; padding: 60px 20px; color: inherit; opacity: 0.5; }
 .kopor-loading-spinner {
     width: 40px; height: 40px;
-    border: 4px solid rgba(199, 174, 106, 0.2);
+    border: 4px solid var(--kopor-border-color);
     border-top-color: var(--kopor-primary-accent);
     border-radius: 50%;
     animation: kopor-spin 0.8s linear infinite;
 }
-
 @keyframes kopor-spin { to { transform: rotate(360deg); } }
 
-/* ========================================
-   SETTINGS TAB & TABLES (Admin Dashboard)
-   ======================================== */
-
-.kopor-settings-section {
-    background: var(--kopor-site-bg);
-    border: 1px solid var(--kopor-border-color);
-    border-radius: var(--kopor-radius-card, 12px);
-    padding: 30px;
-    margin-bottom: 30px;
-    box-shadow: var(--kopor-shadow-light);
-    overflow: hidden; 
-}
-
-/* Forces tables to scroll horizontally on small screens */
-.kopor-staff-users-table-wrapper,
-.kopor-client-users-table-wrapper {
-    width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    border: 1px solid var(--kopor-border-color);
-    border-radius: 8px;
-    margin-top: 15px;
-}
-
-.kopor-users-table {
-    width: 100%;
-    min-width: 700px; /* Prevents the table from squashing the data */
-    border-collapse: collapse;
-}
-
-.kopor-users-table th, 
-.kopor-users-table td {
-    padding: 15px;
-    text-align: left;
-    border-bottom: 1px solid var(--kopor-border-color);
-    color: var(--kopor-text-color);
-}
-
-.kopor-users-table th {
+/* --- Pro Banner Styles --- */
+.kopor-pro-banner {
     background: var(--kopor-light-bg);
-    font-weight: 600;
-    text-transform: uppercase;
-    font-size: 12px;
-    letter-spacing: 0.5px;
+    border: 1px solid var(--kopor-primary-accent);
+    border-left: 5px solid var(--kopor-primary-accent);
+    padding: 20px;
+    margin: 20px 0;
+    border-radius: 4px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 }
 
-.kopor-users-table tbody tr:last-child td {
-    border-bottom: none;
-}
+.kopor-pro-content h3 { margin: 0 0 5px 0; color: var(--kopor-primary-accent); font-size: 18px; }
+.kopor-pro-content p { margin: 0; color: inherit; opacity: 0.8; font-size: 14px; }
+.kopor-pro-action .kopor-btn-primary { font-size: 14px; height: auto; padding: 8px 20px; }
 
-.kopor-users-table tbody tr:hover {
-    background-color: var(--kopor-light-bg);
-}
-
-/* --- Responsive Styles --- */
+/* --- Responsive & Settings Tables (Hidden) --- */
 @media (max-width: 1200px) {
     .kopor-two-column-layout { grid-template-columns: 1fr; gap: 20px; }
     .kopor-sidebar-column { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; }
@@ -961,7 +894,6 @@ textarea.kopor-input {
     .kopor-two-column-layout { padding: 0 !important; }
     .kopor-sidebar-column { grid-template-columns: 1fr; }
     
-    /* Transforms list rows into distinct Mobile Cards */
     .kopor-list-header { display: none; }
     .kopor-list-row { 
         grid-template-columns: 1fr; 
@@ -972,90 +904,29 @@ textarea.kopor-input {
         border-radius: 8px;
         box-shadow: 0 2px 8px rgba(0,0,0,0.05);
     }
-    .kopor-list-row::before { display: none; /* Hides the left accent line on mobile */ }
+    .kopor-list-row::before { display: none; }
     
-    /* Mobile cell label styling */
-    .kopor-list-cell {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-    }
+    .kopor-list-cell { display: flex; flex-direction: column; align-items: flex-start; }
     .kopor-list-cell::before { 
         content: attr(data-label); 
-        font-weight: 700; 
-        font-size: 11px;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        color: rgba(var(--kopor-text-color-rgb), 0.5);
-        margin-bottom: 4px;
-        width: 100%;
+        font-weight: 700; font-size: 11px; text-transform: uppercase;
+        letter-spacing: 0.5px; color: inherit; opacity: 0.5; margin-bottom: 4px; width: 100%;
     }
-    
     .kopor-list-cell-status { margin: 5px 0; }
-    
-    /* Separates the Action button at the bottom of the card */
-    .kopor-list-cell-action { 
-        margin-top: 15px; 
-        padding-top: 15px;
-        border-top: 1px dashed var(--kopor-border-color);
-        width: 100%;
-    }
+    .kopor-list-cell-action { margin-top: 15px; padding-top: 15px; border-top: 1px dashed var(--kopor-border-color); width: 100%; }
     .kopor-list-cell-action .kopor-btn { width: 100%; justify-content: center; }
-    
-    /* ... (Keep your existing mobile toast/detail grid fixes here) ... */
     .kopor-toast-container { bottom: 20px; left: 20px; right: 20px; transform: none; width: auto; }
     .kopor-toast { min-width: 100%; box-sizing: border-box; }
     .kopor-detail-header { flex-direction: column; align-items: flex-start; gap: 10px; }
 }
 
-/* --- Print View --- */
 @media print {
-    .kopor-btn, .kopor-back-link, .kopor-assign-dropdown, 
-    .kopor-bulk-assign-form, .kopor-create-staff-form, .kopor-filter-form, .kopor-tab-nav, 
-    .kopor-document-actions, .kopor-status-control, .kopor-pagination, .kopor-admin-controls, 
-    .kopor-document-actions-card, .kopor-detail-actions, .kopor-action-buttons, 
-    .kopor-view-button, .kopor-staff-notes-card, .kopor-notes-form, .kopor-sidebar-column,
-    .kopor-toast-container {
-        display: none !important;
-    }
-
+    .kopor-btn, .kopor-back-link, .kopor-assign-dropdown, .kopor-bulk-assign-form, 
+    .kopor-create-staff-form, .kopor-filter-form, .kopor-tab-nav, .kopor-document-actions, 
+    .kopor-status-control, .kopor-pagination, .kopor-admin-controls, .kopor-document-actions-card, 
+    .kopor-detail-actions, .kopor-action-buttons, .kopor-view-button, .kopor-staff-notes-card, 
+    .kopor-notes-form, .kopor-sidebar-column, .kopor-toast-container { display: none !important; }
     .kopor-list-with-sidebar, .kopor-two-column-layout { display: block !important; }
-    .kopor-detail-card, .kopor-submissions-list { 
-        page-break-inside: avoid; border: none; background: none; box-shadow: none; margin-bottom: 1em; 
-    }
+    .kopor-detail-card, .kopor-submissions-list { page-break-inside: avoid; border: none; background: none; box-shadow: none; margin-bottom: 1em; }
     .kopor-print-view { padding: 0; }
-}
-
-/* --- Pro Banner Styles --- */
-.kopor-pro-banner {
-    background: #fff;
-    border: 1px solid #c7ae6a;
-    border-left: 5px solid #c7ae6a;
-    padding: 20px;
-    margin: 20px 0;
-    border-radius: 4px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
-.kopor-pro-content h3 {
-    margin: 0 0 5px 0;
-    color: #c7ae6a;
-    font-size: 18px;
-}
-
-.kopor-pro-content p {
-    margin: 0;
-    color: #555;
-    font-size: 14px;
-}
-
-.kopor-pro-action .kopor-btn-primary {
-    background-color: #c7ae6a !important;
-    border-color: #b09650 !important;
-    font-size: 14px;
-    height: auto;
-    padding: 8px 20px;
 }

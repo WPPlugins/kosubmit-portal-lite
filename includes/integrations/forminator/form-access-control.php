@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - Form Access Control
- * Version: 12.1.8 (Compliant)
+ * Version: 12.1.9 (Compliant)
  * Restricts access to the main form page for non-logged-in users.
  */
 

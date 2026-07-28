@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - Submission Tracker
- * Version: 12.1.8 (Compliant)
+ * Version: 12.1.9 (Compliant)
  * Core logic for tracking statuses, notes, document requests, and file linkage.
  */
 

@@ -1,9 +1,9 @@
 === kosubmit portal lite ===
 Contributors: kreativekabbage
-Tags: forminator, client portal, submission manager, customer portal, client dashboard, frontend portal, staff portal, application tracking, status tracking, task management, workflow
+Tags: client portal, portal, submission portal
 Requires at least: 6.8
-Tested up to: 7.0
-Stable tag: 12.1.8
+Tested up to:  7.0.2
+Stable tag: 12.1.9
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -27,7 +27,7 @@ If you use Forminator for applications, orders, or intake forms, you likely stru
 * **Secure & Private:** Clients only see their own data; Staff only see their assigned work.
 * **Automated Notifications:** Basic, professional email alerts for status changes, document uploads, and staff account creation.
 
-**Pro Features (Available at www.kosubmit.com):**
+**Pro Features (Available at kreativekabbage.com):**
 
 * **QuickBooks Online Integration:** Automatically generate Customers and Invoices from form submissions.
 * **Custom Email HTML & Branding:** Edit notification templates, inject your logo, and use dynamic variables in subject lines.
@@ -65,8 +65,9 @@ kreativekabbage kosubmit portal lite displays live, real-time data. You **must**
 
 == Changelog ==
 
-= 12.1.8 =
-* Tested with WordPress version 7.0
+= 12.1.9 =
+* Improved default UI and styling.
+* Minor improvements.
 
 = 12.1.7 =
 * Compliance: Completely rebranded the plugin to "kosubmit portal lite" to strictly adhere to WordPress.org trademark and naming guidelines.

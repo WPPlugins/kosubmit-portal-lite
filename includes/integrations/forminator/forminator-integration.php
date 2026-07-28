@@ -1,7 +1,7 @@
 <?php
 /**
  * Forminator Integration Tab
- * Version: 12.1.8 (Compliant Free Version)
+ * Version: 12.1.9 (Compliant Free Version)
  * Handles Forminator form integration settings and field mapping for kosubmit portal lite.
  */
 
@@ -78,8 +78,12 @@ function kopor_render_forminator_tab() {
                 <tbody>
                     <tr>
                         <th colspan="2">
-                            <h3><?php esc_html_e('Forminator Field Mapping', 'kosubmit-portal-lite'); ?></h3>
-                            <p style="font-weight: normal; color: #666;"><?php esc_html_e('Map Forminator field meta keys to portal functionality.', 'kosubmit-portal-lite'); ?></p>
+                        <h3 style="margin-top: 0;"><?php esc_html_e('Forminator Field Mapping', 'kosubmit-portal-lite'); ?></h3>
+                        <p><?php esc_html_e('Map Forminator field meta keys to portal functionality.', 'kosubmit-portal-lite'); ?></p>
+                        <p class="description" style="margin-top: 5px;">
+                        <strong><?php esc_html_e('How to find your keys:', 'kosubmit-portal-lite'); ?></strong> 
+                        <?php echo wp_kses_post(__('Open your form in the Forminator builder, click on a field to edit its settings, and look for the field name (e.g., <code>name-1</code>, <code>email-1</code>, <code>hidden-1</code>). The portal requires these exact keys to know where to pull the client\'s name, email, and User ID so it can link and display submissions securely.', 'kosubmit-portal-lite')); ?>
+                        </p>
                         </th>
                     </tr>
                     <tr>

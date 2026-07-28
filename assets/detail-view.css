@@ -14,7 +14,7 @@
 }
 
 .kopor-detail-card.collapsible .kopor-card-header:hover {
-    background: var(--kopor-light-bg, #f9f9f9);
+    background: var(--kopor-light-bg);
     margin: -20px -20px 0 -20px;
     padding: 20px;
     border-radius: var(--kopor-radius-card, 8px) var(--kopor-radius-card, 8px) 0 0;
@@ -28,7 +28,7 @@
 
 .kopor-collapse-icon {
     font-size: 18px;
-    color: var(--kopor-secondary-accent, #666);
+    color: var(--kopor-secondary-accent);
     transition: transform 0.3s ease;
     margin-left: 10px;
 }
@@ -45,13 +45,13 @@
 .kopor-meta-divider {
     margin-top: 12px; 
     padding-top: 12px; 
-    border-top: 1px solid var(--kopor-border-color, rgba(0,0,0,0.1));
+    border-top: 1px solid var(--kopor-border-color);
 }
 
 .kopor-helper-text {
     margin-top: 8px; 
     font-size: 12px; 
-    color: var(--kopor-text-color, #333); 
+    color: inherit; 
     opacity: 0.7;
 }
 
@@ -69,9 +69,9 @@
 .kopor-collapse-controls a.kopor-collapse-all {
     font-size: 12px;
     font-weight: 600;
-    color: var(--kopor-secondary-accent, #4b5563);
-    background-color: var(--kopor-light-bg, #f8f9fa);
-    border: 1px solid var(--kopor-border-color, #e9ecef);
+    color: var(--kopor-secondary-accent);
+    background-color: var(--kopor-light-bg);
+    border: 1px solid var(--kopor-border-color);
     padding: 6px 14px;
     border-radius: 20px; /* Creates the pill shape */
     text-decoration: none;
@@ -100,8 +100,8 @@
 /* Hover State - Lights up with primary accent */
 .kopor-collapse-controls a.kopor-expand-all:hover,
 .kopor-collapse-controls a.kopor-collapse-all:hover {
-    color: var(--kopor-primary-accent, #c7ae6a);
-    border-color: var(--kopor-primary-accent, #c7ae6a);
-    background-color: var(--kopor-site-bg, #ffffff);
+    color: var(--kopor-primary-accent);
+    border-color: var(--kopor-primary-accent);
+    background-color: var(--kopor-site-bg);
     box-shadow: 0 2px 4px rgba(0,0,0,0.05);
 }

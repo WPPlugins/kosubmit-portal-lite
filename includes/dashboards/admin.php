@@ -3,7 +3,7 @@
 defined( 'ABSPATH' ) || die; 
 
 /**
- * V12.1.8: Renders the Admin Dashboard with LIST VIEW showing submissions (Lite Version).
+ * V12.1.9: Renders the Admin Dashboard with LIST VIEW showing submissions (Lite Version).
  * - Added standard pagination for submissions.
  * - Integrated CSV Export Upsell banner trigger.
  */
@@ -449,13 +449,13 @@ function kopor_admin_dashboard_view() {
     
     echo '<div class="kopor-settings-section kopor-client-users-section">';
     
-    // UPSELL INJECTION: Export CSV Pro Button connected to AJAX stub
-    echo '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">';
-    echo '<h3 style="margin: 0;">' . esc_html__('Client Users', 'kosubmit-portal-lite') . '</h3>';
-    echo '<button type="button" class="kopor-btn kopor-btn-secondary" disabled style="opacity: 0.6; cursor: not-allowed;" title="' . esc_attr__('Pro', 'kosubmit-portal-lite') . '">🔒 ' . esc_html__('Export CSV (Pro)', 'kosubmit-portal-lite') . '</button>';
+    echo '<h3 style="margin-top: 0; margin-bottom: 10px;">' . esc_html__('Client Users', 'kosubmit-portal-lite') . '</h3>';
+    echo '<p class="description" style="margin-bottom: 15px;">' . esc_html__('View client user information.', 'kosubmit-portal-lite') . '</p>';
+
+    // UPSELL INJECTION: Export CSV Pro Button moved below the description
+    echo '<div style="margin-bottom: 25px;">';
+    echo '<button type="button" class="kopor-btn kopor-btn-secondary" disabled style="opacity: 0.6; cursor: not-allowed;" title="' . esc_attr__('Available in Pro version', 'kosubmit-portal-lite') . '">🔒 ' . esc_html__('Export CSV (Pro)', 'kosubmit-portal-lite') . '</button>';
     echo '</div>';
-    
-    echo '<p class="description">' . esc_html__('View client user information.', 'kosubmit-portal-lite') . '</p>';
 
     $client_users = get_users([
         'role' => $roles['client'],

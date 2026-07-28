@@ -1,7 +1,7 @@
 <?php
 /**
  * Request Integrations Tab
- * Version: 12.1.8 (Compliant)
+ * Version: 12.1.9 (Compliant)
  * Displays contact information and upsells premium integrations like QBO.
  */
 
@@ -74,8 +74,8 @@ function kopor_render_request_tab() {
                 
                 <p style="font-size: 18px; margin: 20px 0;">
                     <strong><?php esc_html_e('Email:', 'kosubmit-portal-lite'); ?></strong> 
-                    <a href="mailto:support@kosubmit.com" style="color: #0969da; text-decoration: none; font-weight: 600;">
-                        support@kosubmit.com
+                    <a href="mailto:info@kreativekabbage.com" style="color: #0969da; text-decoration: none; font-weight: 600;">
+                        info@kreativekabbage.com
                     </a>
                 </p>
                 
