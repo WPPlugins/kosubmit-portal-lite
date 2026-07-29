@@ -3,7 +3,7 @@
 defined( 'ABSPATH' ) || die; 
 
 /**
- * V12.1.9: Renders the Admin Dashboard with LIST VIEW showing submissions (Lite Version).
+ * V12.2.0: Renders the Admin Dashboard with LIST VIEW showing submissions (Lite Version).
  * - Added standard pagination for submissions.
  * - Integrated CSV Export Upsell banner trigger.
  */

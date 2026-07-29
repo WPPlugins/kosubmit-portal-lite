@@ -1,7 +1,7 @@
 <?php
 /**
  * Forminator Integration Tab
- * Version: 12.1.9 (Compliant Free Version)
+ * Version: 12.2.0 (Compliant Free Version)
  * Handles Forminator form integration settings and field mapping for kosubmit portal lite.
  */
 
@@ -174,6 +174,7 @@ function kopor_render_user_id_field() {
     $value = get_option('kopor_user_id_meta');
     echo '<input type="text" name="kopor_user_id_meta" value="' . esc_attr($value) . '" class="regular-text">';
     echo '<p class="description">' . esc_html__('The Forminator field meta key containing the submitting user\'s ID (e.g., hidden-1).', 'kosubmit-portal-lite') . '</p>';
+    echo '<p class="description" style="margin-top: 5px;"><strong>' . esc_html__('How to setup:', 'kosubmit-portal-lite') . '</strong> ' . esc_html__('Add a "Hidden" field to your Forminator form. In the field settings, set the Default Value to "Embed Post/Page ID" or "User ID". Use that field\'s name (e.g., hidden-1) here.', 'kosubmit-portal-lite') . '</p>';
 }
 
 function kopor_render_user_email_field() {
@@ -185,13 +186,15 @@ function kopor_render_user_email_field() {
 function kopor_render_assigned_staff_field() {
     $value = get_option('kopor_assigned_staff_meta');
     echo '<input type="text" name="kopor_assigned_staff_meta" value="' . esc_attr($value) . '" class="regular-text">';
-    echo '<p class="description">' . esc_html__('The Forminator field meta key used for staff assignment (e.g., assigned_staff).', 'kosubmit-portal-lite') . '</p>';
+    echo '<p class="description">' . esc_html__('The Forminator field meta key used for staff assignment (Default: <code>assigned_staff</code>).', 'kosubmit-portal-lite') . '</p>';
+    echo '<p class="description" style="margin-top: 5px;"><strong>' . esc_html__('How to setup:', 'kosubmit-portal-lite') . '</strong> ' . esc_html__('Add a "Hidden" field to your Forminator form (or a text field if you want clients to choose). The portal will use this field to store the username of the assigned staff member.', 'kosubmit-portal-lite') . '</p>';
 }
 
 function kopor_render_status_meta_field() {
     $value = get_option('kopor_submission_status_meta');
     echo '<input type="text" name="kopor_submission_status_meta" value="' . esc_attr($value) . '" class="regular-text">';
     echo '<p class="description">' . wp_kses_post(__('The Forminator entry meta key used to store the current Submission Status (Default: <code>submission_status</code>).', 'kosubmit-portal-lite')) . '</p>';
+    echo '<p class="description" style="margin-top: 5px;"><strong>' . esc_html__('How to setup:', 'kosubmit-portal-lite') . '</strong> ' . esc_html__('You do NOT need to add this field to your Forminator form. The portal will automatically create and manage this meta key in the database.', 'kosubmit-portal-lite') . '</p>';
 }
 
 function kopor_render_upload_client_review_form_id() {

@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - Dashboard Wrapper
- * Version: 12.1.9 (Compliant)
+ * Version: 12.2.0 (Compliant)
  * Determines which dashboard view to load based on the logged-in user's role.
  */
 

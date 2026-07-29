@@ -1,7 +1,7 @@
 <?php
 /**
  * Request Integrations Tab
- * Version: 12.1.9 (Compliant)
+ * Version: 12.2.0 (Compliant)
  * Displays contact information and upsells premium integrations like QBO.
  */
 
@@ -33,9 +33,10 @@ function kopor_request_tab_inline_styles() {
             margin-bottom: 25px; 
             display: flex; 
             justify-content: space-between; 
-            align-items: center; 
+            align-items: flex-start; /* Changed from center */
+            gap: 20px; /* Added gap to prevent text colliding with the button */
         }
-        .kopor-premium-upsell h3 { margin: 0 0 10px 0; font-size: 24px; color: #1d2327; }
+        .kopor-premium-upsell h3 { margin: 0 0 10px 0; font-size: 24px; color: #1d2327; line-height: 1.4; }
         .kopor-premium-upsell p { margin: 0; font-size: 15px; color: #50575e; }
         .kopor-cta-button { display: inline-block; text-decoration: none; background: #c7ae6a; color: #fff; padding: 12px 24px; border-radius: 4px; font-weight: 600; font-size: 15px; transition: background 0.3s; border: none; cursor: pointer; }
         .kopor-cta-button:hover { background: #b09650; color: #fff; }

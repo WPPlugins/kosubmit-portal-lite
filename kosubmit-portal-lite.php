@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       kosubmit portal lite
  * Description:       Role-aware client portal with form entry dashboards, workflow tracking, and staff assignment.
- * Version:           12.1.9
+ * Version:           12.2.0
  * Author:            kreativekabbage
  * Requires at least: 6.8
  * Tested up to:      7.0.2

@@ -2,7 +2,7 @@
 /**
  * kosubmit portal lite - Notification Handler
  * Centralized notification system for all portal events
- * Version: 12.1.9 (Compliant)
+ * Version: 12.2.0 (Compliant)
  */
 
 // Exit if accessed directly

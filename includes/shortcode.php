@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - Shortcode Handler
- * Version: 12.1.9 (Compliant)
+ * Version: 12.2.0 (Compliant)
  * Core router for the [kopor_portal] shortcode.
  */
 
