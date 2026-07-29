@@ -1,6 +1,6 @@
 jQuery(document).ready(function($) {
 
-    console.log('kosubmit portal lite JS Loaded - Version 12.2.1 (Compliant)');
+    console.log('kosubmit portal lite JS Loaded - Version 12.2.2 (Compliant)');
 
     // --- 1. Tab Switching Logic & Memory ---
     var forceSettings = $('.kopor-toast-trigger').length > 0;

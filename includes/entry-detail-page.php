@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - Entry Detail Page
- * Version: 12.2.1 (Compliant)
+ * Version: 12.2.2 (Compliant)
  * Renders the detail view for a specific form submission.
  */
 
@@ -164,8 +164,8 @@ function kopor_render_entry_detail_page($entry_id) {
         </div>
         
         <div class="kopor-collapse-controls">
-            <a href="#" class="kopor-expand-all"><?php esc_html_e('Expand All', 'kosubmit-portal-lite'); ?></a>
-            <a href="#" class="kopor-collapse-all"><?php esc_html_e('Collapse All', 'kosubmit-portal-lite'); ?></a>
+            <a href="#" class="kopor-btn kopor-btn-primary kopor-expand-all"><?php esc_html_e('Expand All', 'kosubmit-portal-lite'); ?></a>
+            <a href="#" class="kopor-btn kopor-btn-primary kopor-collapse-all"><?php esc_html_e('Collapse All', 'kosubmit-portal-lite'); ?></a>
         </div>
     
         <div class="kopor-detail-card kopor-submission-data-card collapsible" data-card-id="submission-data">
@@ -176,21 +176,63 @@ function kopor_render_entry_detail_page($entry_id) {
             <div class="kopor-card-content">
                 <table class="kopor-detail-table">
                 <tbody>
-                    <?php foreach ($meta as $row): ?>
-                        <?php
-                        if (in_array($row->meta_key, [$kopor_assigned_meta_key, $kopor_status_meta_key, $kopor_user_id_meta_key, 'submission_id', get_option('kopor_submission_id_meta', 'hidden-2'), get_option('kopor_submitter_info_meta', 'hidden-3'), '_forminator_user_ip'])) {
-                            continue;
+                    <?php 
+                    // Create a lookup array for fast access to submitted data
+                    $meta_lookup = [];
+                    foreach ($meta as $row) {
+                        $meta_lookup[$row->meta_key] = $row->meta_value;
+                    }
+                    
+                    if ($form && isset($form->fields) && is_array($form->fields)) {
+                        // Loop through the actual form fields in their correct order
+                        foreach ($form->fields as $field) {
+                            $slug = $field->slug ?? '';
+                            $type = $field->type ?? '';
+                            
+                            // Skip structural/display fields
+                            if (in_array($type, ['html', 'page-break', 'section', 'captcha', 'hidden'])) {
+                                continue;
+                            }
+                            
+                            // Get the proper label
+                            $label = kopor_get_field_label($slug, $form);
+                            
+                            // Get the value from our lookup array, or an empty string if it wasn't submitted
+                            $raw_value = $meta_lookup[$slug] ?? '';
+                            
+                            // Format the value
+                            $formatted_value = kopor_format_field_value($raw_value);
+                            
+                            // If it's completely empty, display a placeholder dash for visual consistency
+                            if (empty(trim(strip_tags($formatted_value)))) {
+                                $formatted_value = '<span style="color: #ccc;">—</span>';
+                            }
+                            ?>
+                            <tr>
+                                <td class="kopor-meta-key"><?php echo esc_html($label); ?></td>
+                                <td class="kopor-field-value"><?php echo wp_kses_post($formatted_value); ?></td>
+                            </tr>
+                            <?php
                         }
-                        
-                        if (strpos($row->meta_key, 'kopor_staff_note_') === 0 || strpos($row->meta_key, 'kopor_doc_request_') === 0) {
-                            continue;
+                    } else {
+                        // Fallback to the old method if the form object fails to load
+                        foreach ($meta as $row) {
+                            if (in_array($row->meta_key, [$kopor_assigned_meta_key, $kopor_status_meta_key, $kopor_user_id_meta_key, 'submission_id', get_option('kopor_submission_id_meta', 'hidden-2'), get_option('kopor_submitter_info_meta', 'hidden-3'), '_forminator_user_ip'])) {
+                                continue;
+                            }
+                            
+                            if (strpos($row->meta_key, 'kopor_staff_note_') === 0 || strpos($row->meta_key, 'kopor_doc_request_') === 0) {
+                                continue;
+                            }
+                            ?>
+                            <tr>
+                                <td class="kopor-meta-key"><?php echo esc_html(kopor_get_field_label($row->meta_key, $form)); ?></td>
+                                <td class="kopor-field-value"><?php echo wp_kses_post(kopor_format_field_value($row->meta_value)); ?></td>
+                            </tr>
+                            <?php 
                         }
-                        ?>
-                        <tr>
-                            <td class="kopor-meta-key"><?php echo esc_html(kopor_get_field_label($row->meta_key, $form)); ?></td>
-                            <td class="kopor-field-value"><?php echo wp_kses_post(kopor_format_field_value($row->meta_value)); ?></td>
-                        </tr>
-                    <?php endforeach; ?>
+                    }
+                    ?>
                 </tbody>
                 </table>
             </div> 
@@ -1085,18 +1127,70 @@ function kopor_extract_files_from_entry($entry_id) {
 }
 
 function kopor_format_field_value($value) {
+    // Suppress notices during unserialization
     $unserialized = @maybe_unserialize($value);
     
     if (is_array($unserialized)) {
+        $extracted_links = [];
+        $extracted_text = [];
+        
+        // Strategy 1: Check for Forminator's specific file upload structure
         if (isset($unserialized['file'])) {
-            $file_name = $unserialized['file']['file_name'] ?? basename($unserialized['file']['file_url'] ?? '');
-            return esc_html($file_name);
+            $file_data = $unserialized['file'];
+            
+            // Handle multi-file arrays
+            if (isset($file_data['file_url']) && is_array($file_data['file_url'])) {
+                foreach ($file_data['file_url'] as $index => $url) {
+                    if (is_scalar($url)) {
+                        // Try to get the matching file name, fallback to basename
+                        $name = isset($file_data['file_name'][$index]) && is_scalar($file_data['file_name'][$index]) 
+                            ? $file_data['file_name'][$index] 
+                            : basename((string)$url);
+                        
+                        $extracted_links[] = '<a href="' . esc_url((string)$url) . '" target="_blank" class="kopor-file-link">📄 ' . esc_html($name) . '</a>';
+                    }
+                }
+            } 
+            // Handle single file uploads
+            elseif (isset($file_data['file_url']) && is_scalar($file_data['file_url'])) {
+                $url = (string)$file_data['file_url'];
+                $name = isset($file_data['file_name']) && is_scalar($file_data['file_name']) 
+                    ? (string)$file_data['file_name'] 
+                    : basename($url);
+                
+                $extracted_links[] = '<a href="' . esc_url($url) . '" target="_blank" class="kopor-file-link">📄 ' . esc_html($name) . '</a>';
+            }
+        } 
+        
+        // Strategy 2: Standard array (like checkboxes, multi-selects)
+        if (empty($extracted_links)) {
+            // Use array_walk_recursive to dig into nested arrays safely
+            array_walk_recursive($unserialized, function($item, $key) use (&$extracted_text) {
+                // Ignore internal Forminator keys we don't want to display
+                if (in_array($key, ['file_id', 'file_path', 'post_id'])) return;
+                
+                if (is_scalar($item) && $item !== '') {
+                    $extracted_text[] = (string)$item;
+                }
+            });
+            
+            // Remove duplicates and empty values, then comma separate
+            $filtered_text = array_unique(array_filter($extracted_text));
+            return esc_html(implode(', ', $filtered_text));
         }
-        return esc_html(implode(', ', array_filter($unserialized)));
+        
+        // If we found file links, return them separated by a line break
+        return implode('<br>', array_unique(array_filter($extracted_links)));
     }
     
-    $cleaned = wp_strip_all_tags($value);
+    // Fallback for standard string values
+    $cleaned = wp_strip_all_tags((string)$value);
     $cleaned = html_entity_decode($cleaned, ENT_QUOTES, 'UTF-8');
+    
+    // Check if the string itself happens to be a URL (sometimes Forminator saves single files as raw URLs)
+    if (filter_var($cleaned, FILTER_VALIDATE_URL)) {
+         return '<a href="' . esc_url($cleaned) . '" target="_blank" class="kopor-file-link">📄 ' . esc_html(basename($cleaned)) . '</a>';
+    }
     
     return nl2br(esc_html($cleaned));
 }
@@ -1108,13 +1202,16 @@ function kopor_get_field_label($meta_key, $form = null) {
         return 'QBO ' . $label;
     }
     
+    // Check if we have the form object to look up the real label
     if ($form && isset($form->fields) && is_array($form->fields)) {
         foreach ($form->fields as $field) {
             if (isset($field->slug) && $field->slug === $meta_key) {
+                // Try to get the label from the field object directly
                 if (property_exists($field, 'field_label') && !empty($field->field_label)) {
                     return $field->field_label;
                 }
                 
+                // Fallback for complex Forminator field objects
                 try {
                     $reflection = new ReflectionClass($field);
                     if ($reflection->hasProperty('raw')) {
@@ -1122,17 +1219,23 @@ function kopor_get_field_label($meta_key, $form = null) {
                         $raw_property->setAccessible(true);
                         $raw = $raw_property->getValue($field);
                         
+                        // Check for standard label
                         if (isset($raw['field_label']) && !empty($raw['field_label'])) {
                             return $raw['field_label'];
                         }
+                        
+                        // Check for title (used in some field types like sections)
+                        if (isset($raw['title']) && !empty($raw['title'])) {
+                            return $raw['title'];
+                        }
                     }
                 } catch (Exception $e) {
-                    // Fail silently
+                    // Fail silently and fall back to formatting the slug
                 }
             }
         }
     }
     
-    
+    // Fallback: Format the raw slug (e.g., 'text-1' -> 'Text 1')
     return ucwords(str_replace(['-', '_'], ' ', $meta_key));
 }

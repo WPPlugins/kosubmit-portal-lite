@@ -1,7 +1,7 @@
 <?php
 /**
  * Forminator Integration Tab
- * Version: 12.2.1 (Compliant Free Version)
+ * Version: 12.2.2 (Compliant Free Version)
  * Handles Forminator form integration settings and field mapping for kosubmit portal lite.
  */
 
@@ -229,7 +229,7 @@ function kopor_render_main_form_page_id_field() {
     <input type="hidden" name="kopor_main_form_page_id" value="<?php echo esc_attr($value); ?>">
     
     <p class="description" style="margin-top: 8px;">
-        <strong><?php esc_html_e('🔒 Auto-Populated Field', 'kosubmit-portal-lite'); ?></strong><br>
+        <strong><?php esc_html_e('Auto-Populated Field', 'kosubmit-portal-lite'); ?></strong><br>
         <?php esc_html_e('This ID is automatically detected when you embed your main submission form on a published page. Ensure you have entered the main form ID in correctly in the filed above.', 'kosubmit-portal-lite'); ?>
     </p>
     

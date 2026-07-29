@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - AJAX Handlers
- * Version: 12.2.1 (Compliant)
+ * Version: 12.2.2 (Compliant)
  * Handles all frontend and backend AJAX requests for the Lite version.
  */
 
@@ -9,7 +9,7 @@
 defined( 'ABSPATH' ) || die; 
 
 /**
- * 🔒 Comprehensive Cache Purging
+ * Comprehensive Cache Purging
  */
 if (!function_exists('kopor_purge_entry_cache')) {
     function kopor_purge_entry_cache($entry_id) {

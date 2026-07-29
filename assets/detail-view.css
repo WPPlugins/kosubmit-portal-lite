@@ -2,8 +2,15 @@
    📄 kreativekabbage kosubmit portal lite - DETAIL VIEW STYLES
    Styles for Entry Detail Page & Sidebar Integrations (Lite Version)
    ======================================== */
+   
+/* --- Back to List Button --- */
+.kopor-back-btn {
+    margin-bottom: 20px !important; /* Force bottom margin */
+    display: inline-block;
+}
 
 /* --- Card & Layout --- */
+
 .kopor-detail-card.collapsible .kopor-card-header {
     cursor: pointer;
     display: flex;
@@ -28,7 +35,7 @@
 
 .kopor-collapse-icon {
     font-size: 18px;
-    color: var(--kopor-secondary-accent);
+    color: var(--kopor-primary-accent); 
     transition: transform 0.3s ease;
     margin-left: 10px;
 }
@@ -64,24 +71,6 @@
     margin-bottom: 15px;
 }
 
-/* Base Pill Style */
-.kopor-collapse-controls a.kopor-expand-all,
-.kopor-collapse-controls a.kopor-collapse-all {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--kopor-secondary-accent);
-    background-color: var(--kopor-light-bg);
-    border: 1px solid var(--kopor-border-color);
-    padding: 6px 14px;
-    border-radius: 20px; /* Creates the pill shape */
-    text-decoration: none;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    transition: all 0.2s ease;
-    display: inline-flex;
-    align-items: center;
-}
-
 /* Add tiny directional arrows before the text */
 .kopor-collapse-controls a.kopor-expand-all::before {
     content: "▼";
@@ -97,11 +86,19 @@
     opacity: 0.7;
 }
 
-/* Hover State - Lights up with primary accent */
-.kopor-collapse-controls a.kopor-expand-all:hover,
-.kopor-collapse-controls a.kopor-collapse-all:hover {
-    color: var(--kopor-primary-accent);
-    border-color: var(--kopor-primary-accent);
-    background-color: var(--kopor-site-bg);
-    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+/* --- Clean Up Submission Data Table --- */
+.kopor-submission-data-card .kopor-detail-table tr {
+    border-bottom: none; /* Remove horizontal lines */
+}
+
+.kopor-submission-data-card .kopor-detail-table td {
+    padding: 10px 16px; 
+    border-bottom: none;
+}
+
+.kopor-submission-data-card .kopor-detail-table td.kopor-meta-key {
+    background: transparent; 
+    border-right: 1px solid var(--kopor-border-color); /* Add a vertical divider */
+    width: 35%; 
+    font-weight: 600; /* Ensure labels stand out */
 }

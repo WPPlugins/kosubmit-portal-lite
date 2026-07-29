@@ -2,7 +2,7 @@
 /**
  * kosubmit portal lite - Notification Triggers
  * Hooks that trigger notifications at appropriate events
- * Version: 12.2.1
+ * Version: 12.2.2
  */
 
 // Exit if accessed directly

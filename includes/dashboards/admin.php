@@ -3,7 +3,7 @@
 defined( 'ABSPATH' ) || die; 
 
 /**
- * V12.2.1: Renders the Admin Dashboard with LIST VIEW showing submissions (Lite Version).
+ * V12.2.2: Renders the Admin Dashboard with LIST VIEW showing submissions (Lite Version).
  * - Added standard pagination for submissions.
  * - Integrated CSV Export Upsell banner trigger.
  */
@@ -454,7 +454,7 @@ function kopor_admin_dashboard_view() {
 
     // UPSELL INJECTION: Export CSV Pro Button moved below the description
     echo '<div style="margin-bottom: 25px;">';
-    echo '<button type="button" class="kopor-btn kopor-btn-secondary" disabled style="opacity: 0.6; cursor: not-allowed;" title="' . esc_attr__('Available in Pro version', 'kosubmit-portal-lite') . '">🔒 ' . esc_html__('Export CSV (Pro)', 'kosubmit-portal-lite') . '</button>';
+    echo '<button type="button" class="kopor-btn kopor-btn-secondary" disabled style="opacity: 0.6; cursor: not-allowed;" title="' . esc_attr__('Available in Pro version', 'kosubmit-portal-lite') . '">' . esc_html__('Export CSV (Pro)', 'kosubmit-portal-lite') . '</button>';
     echo '</div>';
 
     $client_users = get_users([

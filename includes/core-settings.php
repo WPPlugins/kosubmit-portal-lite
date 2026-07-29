@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - Core Settings
- * Version: 12.2.1 (Compliant)
+ * Version: 12.2.2 (Compliant)
  * Manages URLs, Page IDs, User Roles, and General Settings.
  */
 
@@ -208,7 +208,7 @@ function kopor_render_portal_page_id_field() {
     <input type="hidden" name="kopor_portal_page_id" value="<?php echo esc_attr($value); ?>">
     
     <p class="description" style="margin-top: 8px;">
-        <strong><?php esc_html_e('🔒 Auto-Populated Field', 'kosubmit-portal-lite'); ?></strong><br>
+        <strong><?php esc_html_e('Auto-Populated Field', 'kosubmit-portal-lite'); ?></strong><br>
         <?php esc_html_e('This ID is automatically detected when you place the [kopor_portal] shortcode on a published page. It cannot be manually edited.', 'kosubmit-portal-lite'); ?>
     </p>
     
