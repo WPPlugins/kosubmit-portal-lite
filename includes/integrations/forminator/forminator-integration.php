@@ -1,7 +1,7 @@
 <?php
 /**
  * Forminator Integration Tab
- * Version: 12.2.0 (Compliant Free Version)
+ * Version: 12.2.1 (Compliant Free Version)
  * Handles Forminator form integration settings and field mapping for kosubmit portal lite.
  */
 
@@ -174,7 +174,7 @@ function kopor_render_user_id_field() {
     $value = get_option('kopor_user_id_meta');
     echo '<input type="text" name="kopor_user_id_meta" value="' . esc_attr($value) . '" class="regular-text">';
     echo '<p class="description">' . esc_html__('The Forminator field meta key containing the submitting user\'s ID (e.g., hidden-1).', 'kosubmit-portal-lite') . '</p>';
-    echo '<p class="description" style="margin-top: 5px;"><strong>' . esc_html__('How to setup:', 'kosubmit-portal-lite') . '</strong> ' . esc_html__('Add a "Hidden" field to your Forminator form. In the field settings, set the Default Value to "Embed Post/Page ID" or "User ID". Use that field\'s name (e.g., hidden-1) here.', 'kosubmit-portal-lite') . '</p>';
+    echo '<p class="description" style="margin-top: 5px;"><strong>' . esc_html__('How to setup:', 'kosubmit-portal-lite') . '</strong> ' . esc_html__('Add a "Hidden" field to your Forminator form. In the field settings, set the Default Value to "Query Parameter" to automatically capture the ID from the URL. Use that field\'s name (e.g., hidden-1) here.', 'kosubmit-portal-lite') . '</p>';
 }
 
 function kopor_render_user_email_field() {

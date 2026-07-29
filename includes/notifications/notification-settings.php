@@ -2,7 +2,7 @@
 /**
  * kosubmit portal lite - Notification Settings
  * Admin settings page for managing email notifications
- * Version: 12.2.0 (Compliant)
+ * Version: 12.2.1 (Compliant)
  */
 
 // Exit if accessed directly
