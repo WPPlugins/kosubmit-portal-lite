@@ -2,7 +2,7 @@
 /**
  * kosubmit portal lite - Notification Handler
  * Centralized notification system for all portal events
- * Version: 12.2.2 (Compliant)
+ * Version: 12.2.3 (Compliant)
  */
 
 // Exit if accessed directly
@@ -331,13 +331,25 @@ function kopor_get_client_email_from_entry($entry_id) {
     global $wpdb;
     
     $kopor_user_id_meta_key = get_option('kopor_user_id_meta', 'hidden-1');
-    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+    $kopor_user_email_meta_key = get_option('kopor_user_email_meta', 'email-1');
+    
+    // Primary Check: Try the User ID Meta Key (Hidden field for logged-in users)
     $user_identifier = $wpdb->get_var($wpdb->prepare(
         "SELECT meta_value FROM {$wpdb->prefix}frmt_form_entry_meta 
          WHERE entry_id = %d AND meta_key = %s",
         $entry_id,
         $kopor_user_id_meta_key
     ));
+    
+    // Fallback Check: If hidden field is empty (Guest), try the User Email Meta Key
+    if (empty($user_identifier) && !empty($kopor_user_email_meta_key)) {
+        $user_identifier = $wpdb->get_var($wpdb->prepare(
+            "SELECT meta_value FROM {$wpdb->prefix}frmt_form_entry_meta 
+             WHERE entry_id = %d AND meta_key = %s",
+            $entry_id,
+            $kopor_user_email_meta_key
+        ));
+    }
     
     if (filter_var($user_identifier, FILTER_VALIDATE_EMAIL)) {
         return $user_identifier;

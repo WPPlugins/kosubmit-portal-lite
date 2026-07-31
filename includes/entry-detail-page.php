@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - Entry Detail Page
- * Version: 12.2.2 (Compliant)
+ * Version: 12.2.3 (Compliant)
  * Renders the detail view for a specific form submission.
  */
 
@@ -68,11 +68,15 @@ function kopor_render_entry_detail_page($entry_id) {
     $client_name = $meta_data[$kopor_client_meta_key] ?? 'N/A';
     $assigned_staff = $meta_data[$kopor_assigned_meta_key] ?? '';
     $current_status = $meta_data[$kopor_status_meta_key] ?? 'new_application';
+    $kopor_user_email_meta_key = get_option('kopor_user_email_meta', 'email-1');
     $submitting_user_id = $meta_data[$kopor_user_id_meta_key] ?? 0;
+    $submitting_user_email = $meta_data[$kopor_user_email_meta_key] ?? '';
     
     if ($is_client && !$is_staff && !$is_admin) {
+        // Check ID match, OR hidden field email match, OR fallback email field match
         $is_owner = (intval($submitting_user_id) === intval($current_user->ID)) || 
-                    ($submitting_user_id === $current_user->user_email);
+                    ($submitting_user_id === $current_user->user_email) ||
+                    (!empty($submitting_user_email) && $submitting_user_email === $current_user->user_email);
         
         if (!$is_owner) {
             return '<p class="kopor-error">' . esc_html__('Permission denied. You can only view your own submissions.', 'kosubmit-portal-lite') . '</p>';
@@ -880,13 +884,28 @@ function kopor_render_entry_detail_page($entry_id) {
                 
                 <div class="kopor-sidebar-card">
                     <h3><?php esc_html_e('Request Documents', 'kosubmit-portal-lite'); ?></h3>
+    
+                        <?php 
+                        // Fetch the URL settings (Replace these option keys with your exact database keys if they differ)
+                        $login_url = get_option('kopor_login_url'); 
+                        $signup_url = get_option('kopor_signup_url'); 
+    
+                        // If either URL is missing, show the warning instead of the form
+                        if (empty($login_url) || empty($signup_url)): 
+                        ?>
+                        <div style="background: #fff3cd; border-left: 4px solid #856404; padding: 12px; border-radius: 4px; font-size: 13px; color: #856404; margin-bottom: 10px;">
+                        <strong><?php esc_html_e('Setup Required', 'kosubmit-portal-lite'); ?></strong><br>
+                        <?php esc_html_e('Authentication URLs are not configured. To enable document requests, please set your Custom Login and Sign-up URLs in Core Settings so clients can access the portal.', 'kosubmit-portal-lite'); ?>
+                        </div>
+                        <?php else: ?>
                     <form class="kopor-doc-request-form" data-entry-id="<?php echo esc_attr($entry_id); ?>">
                         <textarea class="kopor-input" name="kopor_doc_request_text" rows="4" placeholder="<?php esc_attr_e('Describe what documents you need from the client...', 'kosubmit-portal-lite'); ?>" required></textarea>
                         <button type="button" class="kopor-btn kopor-btn-primary kopor-add-doc-request-btn" data-entry-id="<?php echo esc_attr($entry_id); ?>" data-nonce="<?php echo esc_attr(wp_create_nonce('kopor_v5_nonce_action')); ?>"><?php esc_html_e('Send Request', 'kosubmit-portal-lite'); ?></button>
                         <p class="kopor-helper-text">
-                            <?php esc_html_e('Updates status to "Awaiting Client Documents"', 'kosubmit-portal-lite'); ?>
+                        <?php esc_html_e('Updates status to "Awaiting Client Documents"', 'kosubmit-portal-lite'); ?>
                         </p>
                     </form>
+                    <?php endif; ?>
                 </div>
                 
                 <div class="kopor-sidebar-card">
@@ -1033,17 +1052,29 @@ function kopor_get_linked_entries_enhanced($entry_id) {
                 } else {
                     $submitted_by = $submitter_email;
                 }
-            } else {
-                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-                $submitter_id = $wpdb->get_var($wpdb->prepare(
+           } else {
+                // First try the hidden field
+                $submitter_identifier = $wpdb->get_var($wpdb->prepare(
                     "SELECT meta_value FROM {$wpdb->prefix}frmt_form_entry_meta 
                       WHERE entry_id = %d AND meta_key = %s",
                     $linked_id,
                     get_option('kopor_user_id_meta', 'hidden-1')
                 ));
                 
-                if ($submitter_id) {
-                    $user = get_userdata($submitter_id);
+                // Fallback to the email field if hidden field is blank
+                if (empty($submitter_identifier)) {
+                    $submitter_identifier = $wpdb->get_var($wpdb->prepare(
+                        "SELECT meta_value FROM {$wpdb->prefix}frmt_form_entry_meta 
+                          WHERE entry_id = %d AND meta_key = %s",
+                        $linked_id,
+                        get_option('kopor_user_email_meta', 'email-1')
+                    ));
+                }
+                
+                if (filter_var($submitter_identifier, FILTER_VALIDATE_EMAIL)) {
+                    $submitted_by = $submitter_identifier;
+                } else if ($submitter_identifier) {
+                    $user = get_userdata($submitter_identifier);
                     if ($user) {
                         $submitted_by = $user->display_name;
                     }

@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - Upsell & Premium Link Handler
- * Version: 12.2.2 (Compliant)
+ * Version: 12.2.3 (Compliant)
  * Provides purchase links and compliant upsell banners for the Free version.
  * (Arbitrary trialware limits removed per WP.org guidelines).
  */

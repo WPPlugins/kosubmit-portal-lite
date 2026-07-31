@@ -3,7 +3,7 @@
 defined( 'ABSPATH' ) || die; 
 
 /**
- * V12.2.2: Renders the Client Dashboard with LIST VIEW showing their submissions (Lite Version).
+ * V12.2.3: Renders the Client Dashboard with LIST VIEW showing their submissions (Lite Version).
  * - FIXED: Removed arbitrary trialware limits. Full pagination restored.
  * - Updated with Compact Status Badges & 6-Column Grid Layout.
  */
@@ -38,6 +38,9 @@ function kopor_client_dashboard_view() {
     
     $main_form_id = get_option('kopor_main_form_id');
 
+    $kopor_user_email_meta_key = get_option('kopor_user_email_meta', 'email-1');
+
+    // Update the base JOIN so we can check both the hidden field (m_user) and the email field (m_email)
     $sql_base_join = "
         FROM {$wpdb->prefix}frmt_form_entry e
         LEFT JOIN {$wpdb->prefix}frmt_form_entry_meta m1 
@@ -48,6 +51,8 @@ function kopor_client_dashboard_view() {
             ON e.entry_id = m3.entry_id AND m3.meta_key = %s
         LEFT JOIN {$wpdb->prefix}frmt_form_entry_meta m_user 
             ON e.entry_id = m_user.entry_id AND m_user.meta_key = %s
+        LEFT JOIN {$wpdb->prefix}frmt_form_entry_meta m_email 
+            ON e.entry_id = m_email.entry_id AND m_email.meta_key = %s
         WHERE e.form_id = %d
         AND e.entry_id NOT IN (
             SELECT entry_id FROM {$wpdb->prefix}frmt_form_entry_meta 
@@ -55,10 +60,11 @@ function kopor_client_dashboard_view() {
         )
     ";
 
-    $where_clauses = [" AND (m_user.meta_value = %s OR m_user.meta_value = %s)"];
+    // Now look for matches in either the hidden field OR the fallback email field
+    $where_clauses = [" AND (m_user.meta_value = %s OR m_user.meta_value = %s OR m_email.meta_value = %s)"];
     
-    $base_params = [$kopor_client_meta_key, $kopor_assigned_meta_key, $kopor_status_meta_key, $kopor_user_id_meta_key, intval($main_form_id), $kopor_submission_id_meta_key];
-    $filter_params = [$current_user_email, $current_user->ID]; 
+    $base_params = [$kopor_client_meta_key, $kopor_assigned_meta_key, $kopor_status_meta_key, $kopor_user_id_meta_key, $kopor_user_email_meta_key, intval($main_form_id), $kopor_submission_id_meta_key];
+    $filter_params = [$current_user_email, $current_user->ID, $current_user_email]; 
 
     $all_params = array_merge($base_params, $filter_params);
     $where_sql = implode('', $where_clauses);

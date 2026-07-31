@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - Core Settings
- * Version: 12.2.2 (Compliant)
+ * Version: 12.2.3 (Compliant)
  * Manages URLs, Page IDs, User Roles, and General Settings.
  */
 

@@ -3,7 +3,7 @@ Contributors: kreativekabbage
 Tags: client portal, portal, submission portal
 Requires at least: 6.8
 Tested up to:  7.0.2
-Stable tag: 12.2.2
+Stable tag: 12.2.3
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -64,6 +64,11 @@ kreativekabbage kosubmit portal lite displays live, real-time data. You **must**
 3. Client Portal Submission History
 
 == Changelog ==
+
+= 12.2.3 =
+* Feature: Added "Auto-Claim" logic to seamlessly link previous guest submissions to client dashboards upon account registration.
+* Feature: Enhanced email notifications to automatically fall back to manual email inputs for guest submissions.
+* UX/UI: Added a smart configuration warning for document requests when portal authentication URLs are not set.
 
 = 12.2.2 =
 * Critical bug fix
