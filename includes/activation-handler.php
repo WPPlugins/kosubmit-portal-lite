@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - Activation Handler
- * Version: 12.2.3
+ * Version: 13.0.0
  * Handles plugin activation, dependency checks (Forminator required)
  * Automatically creates necessary User Roles (Client, Staff, Portal Admin)
  */
@@ -107,7 +107,7 @@ function kopor_forminator_dependency_notice() {
         
         <p style="margin-top: 15px;">
             <a href="<?php echo esc_url($install_url); ?>" class="kopor-btn kopor-btn-primary" style="margin-right: 10px;">
-                <?php esc_html_e('📥 Install Forminator Now (Free)', 'kosubmit-portal-lite'); ?>
+                <?php esc_html_e(' Install Forminator Now (Free)', 'kosubmit-portal-lite'); ?>
             </a>
             <a href="<?php echo esc_url(admin_url('plugins.php')); ?>" class="button">
                 <?php esc_html_e('Go to Plugins', 'kosubmit-portal-lite'); ?>

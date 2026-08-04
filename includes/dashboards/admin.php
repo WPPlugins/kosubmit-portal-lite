@@ -3,7 +3,7 @@
 defined( 'ABSPATH' ) || die; 
 
 /**
- * V12.2.3: Renders the Admin Dashboard with LIST VIEW showing submissions (Lite Version).
+ * V13.0.0: Renders the Admin Dashboard with LIST VIEW showing submissions (Lite Version).
  * - Added standard pagination for submissions.
  * - Integrated CSV Export Upsell banner trigger.
  */
@@ -68,6 +68,8 @@ function kopor_admin_dashboard_view() {
     $kopor_assigned_meta_key = get_option('kopor_assigned_staff_meta');
     $kopor_status_meta_key = get_option('kopor_submission_status_meta', 'submission_status');
 
+    $all_statuses = kopor_get_submission_statuses();
+
     $selected_form = isset($_GET['form_filter']) ? intval(wp_unslash($_GET['form_filter'])) : 0;
     $selected_client = isset($_GET['client_filter']) ? sanitize_text_field(wp_unslash($_GET['client_filter'])) : '';
     $selected_staff = isset($_GET['assigned_staff_filter']) ? sanitize_text_field(wp_unslash($_GET['assigned_staff_filter'])) : '';
@@ -79,8 +81,6 @@ function kopor_admin_dashboard_view() {
         $selected_form = $selected_client = $selected_staff = $start_date = $end_date = '';
     }
 
-    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-    $form_ids = $wpdb->get_col("SELECT DISTINCT form_id FROM {$wpdb->prefix}frmt_form_entry");
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $client_names = $wpdb->get_col($wpdb->prepare("SELECT DISTINCT meta_value FROM {$wpdb->prefix}frmt_form_entry_meta WHERE meta_key = %s", $kopor_client_meta_key));
 
@@ -96,9 +96,11 @@ function kopor_admin_dashboard_view() {
 
     echo '<h2>' . esc_html__('Portal Administration', 'kosubmit-portal-lite') . '</h2>';
     
-    echo '<div class="notice notice-info inline" style="margin: 0 0 20px 0;"><p>' .
-         esc_html__('You are using kosubmit portal lite.', 'kosubmit-portal-lite') . 
-         '</p></div>';
+    if (!apply_filters('kopor_is_pro_active', false)) {
+        echo '<div class="notice notice-info inline" style="margin: 0 0 20px 0;"><p>' .
+             esc_html__('You are using kosubmit portal lite.', 'kosubmit-portal-lite') . 
+             '</p></div>';
+    }
 
     echo '<div class="kopor-tab-nav">';
     echo '<button class="kopor-tab-button ' . ($show_settings_tab ? '' : 'active') . '" data-tab="submissions">' . esc_html__('Submissions', 'kosubmit-portal-lite') . '</button>';
@@ -107,6 +109,8 @@ function kopor_admin_dashboard_view() {
 
     echo '<div id="submissions" class="kopor-tab-content ' . ($show_settings_tab ? '' : 'active') . '">';
     
+    $selected_status = isset($_GET['status_filter']) ? sanitize_text_field(wp_unslash($_GET['status_filter'])) : '';
+
     echo '<form method="get" class="kopor-filter-form">';
     wp_nonce_field('kopor_filter_nonce', 'kopor_filter_security');
     
@@ -117,24 +121,30 @@ function kopor_admin_dashboard_view() {
     
     echo '<input type="hidden" name="kopor_paged" value="1" />'; 
 
+    // 1. Form Filter (Multi-Form Support)
     echo '<label>' . esc_html__('Form:', 'kosubmit-portal-lite') . '</label>';
     echo '<select name="form_filter" class="kopor-input">';
     echo '<option value="0">' . esc_html__('All Forms', 'kosubmit-portal-lite') . '</option>';
     
-    $main_form_id = get_option('kopor_main_form_id');
+    $monitored_forms = kopor_get_monitored_form_ids();
+    $monitored_forms = array_map('intval', array_filter($monitored_forms));
     
-    if ($main_form_id) {
-        if (class_exists('Forminator_API')) {
-            $form_obj = Forminator_API::get_form($main_form_id);
-            $form_name = $form_obj && isset($form_obj->settings['formName']) ? $form_obj->settings['formName'] : 'Form #' . $main_form_id;
-        } else {
-            $form_name = 'Form #' . $main_form_id;
+    if (!empty($monitored_forms)) {
+        foreach ($monitored_forms as $form_id) {
+            if (!$form_id) continue;
+            if (class_exists('Forminator_API')) {
+                $form_obj = Forminator_API::get_form($form_id);
+                $form_name = $form_obj && isset($form_obj->settings['formName']) ? $form_obj->settings['formName'] : 'Form #' . $form_id;
+            } else {
+                $form_name = 'Form #' . $form_id;
+            }
+            $selected = (intval($form_id) === $selected_form) ? 'selected' : '';
+            echo "<option value='". esc_attr($form_id) ."' " . esc_attr($selected) . ">" . esc_html($form_name) . "</option>";
         }
-        $selected = (intval($main_form_id) === $selected_form) ? 'selected' : '';
-        echo "<option value='". esc_attr($main_form_id) ."' " . esc_attr($selected) . ">" . esc_html($form_name) . "</option>";
     }
     echo '</select>';
 
+    // 2. Client Filter
     echo '<label>' . esc_html__('Client:', 'kosubmit-portal-lite') . '</label>';
     echo '<select name="client_filter" class="kopor-input">';
     echo '<option value="">' . esc_html__('All Clients', 'kosubmit-portal-lite') . '</option>';
@@ -147,6 +157,17 @@ function kopor_admin_dashboard_view() {
     }
     echo '</select>';
 
+    // 3. Status Filter
+    echo '<label>' . esc_html__('Status:', 'kosubmit-portal-lite') . '</label>';
+    echo '<select name="status_filter" class="kopor-input">';
+    echo '<option value="">' . esc_html__('All Statuses', 'kosubmit-portal-lite') . '</option>';
+    foreach ($all_statuses as $slug => $label) {
+        $selected = selected($selected_status, $slug, false);
+        echo '<option value="' . esc_attr($slug) . '" ' . $selected . '>' . esc_html($label) . '</option>';
+    }
+    echo '</select>';
+
+    // 4. Assigned Staff Filter (Admin Only)
     echo '<label>' . esc_html__('Assigned Staff:', 'kosubmit-portal-lite') . '</label>';
     echo '<select name="assigned_staff_filter" class="kopor-input">';
         echo '<option value="">' . esc_html__('All Staff', 'kosubmit-portal-lite') . '</option>';
@@ -158,6 +179,7 @@ function kopor_admin_dashboard_view() {
         }
     echo '</select>';
 
+    // 5. Dates
     echo '<label>' . esc_html__('Start Date:', 'kosubmit-portal-lite') . '</label>';
     echo '<input type="date" name="start_date" class="kopor-input" value="' . esc_attr($start_date) . '">';
 
@@ -166,16 +188,19 @@ function kopor_admin_dashboard_view() {
 
     echo '<button type="submit" class="kopor-btn kopor-btn-primary">' . esc_html__('Filter', 'kosubmit-portal-lite') . '</button>';
     if ($is_filtering) {
-        $reset_url = remove_query_arg(['form_filter', 'client_filter', 'assigned_staff_filter', 'start_date', 'end_date', 'kopor_filter_security', 'kopor_paged']);
+        $reset_url = remove_query_arg(['form_filter', 'client_filter', 'status_filter', 'assigned_staff_filter', 'start_date', 'end_date', 'kopor_filter_security', 'kopor_paged']);
         echo '<a href="' . esc_url($reset_url) . '" class="kopor-btn kopor-btn-secondary">' . esc_html__('Clear', 'kosubmit-portal-lite') . '</a>';
     }
     echo '</form>';
     
     $kopor_submission_id_meta_key = get_option('kopor_submission_id_meta', 'hidden-2');
     
-    if (!$main_form_id) {
-        echo '<div class="kopor-empty-state" style="color: #dc3545; border-color: #ffc8cf; background: #ffeef0;">' . esc_html__('Main form ID not configured. Please set it in plugin settings.', 'kosubmit-portal-lite') . '</div>';
+    if (empty($monitored_forms)) {
+        echo '<div class="kopor-empty-state" style="color: #dc3545; border-color: #ffc8cf; background: #ffeef0;">' . esc_html__('No forms configured. Please set up a main form in plugin settings.', 'kosubmit-portal-lite') . '</div>';
     } else {
+        
+        $form_placeholders = implode(',', array_fill(0, count($monitored_forms), '%d'));
+        
         $sql_base_join = "
         FROM {$wpdb->prefix}frmt_form_entry e
         LEFT JOIN {$wpdb->prefix}frmt_form_entry_meta m1 
@@ -184,14 +209,18 @@ function kopor_admin_dashboard_view() {
             ON e.entry_id = m2.entry_id AND m2.meta_key = %s
         LEFT JOIN {$wpdb->prefix}frmt_form_entry_meta m3 
             ON e.entry_id = m3.entry_id AND m3.meta_key = %s
-        WHERE e.form_id = %d
+        WHERE e.form_id IN ($form_placeholders)
         AND e.entry_id NOT IN (
             SELECT entry_id FROM {$wpdb->prefix}frmt_form_entry_meta 
             WHERE meta_key = %s AND meta_value != '' AND meta_value IS NOT NULL
         )
         ";
 
-        $base_params = [$kopor_client_meta_key, $kopor_assigned_meta_key, $kopor_status_meta_key, intval($main_form_id), $kopor_submission_id_meta_key];
+        $base_params = array_merge(
+            [$kopor_client_meta_key, $kopor_assigned_meta_key, $kopor_status_meta_key],
+            $monitored_forms,
+            [$kopor_submission_id_meta_key]
+        );
 
         $filter_params = [];
         $where_clauses = [];
@@ -216,6 +245,10 @@ function kopor_admin_dashboard_view() {
             $where_clauses[] = " AND e.date_created <= %s";
             $filter_params[] = $end_date . ' 23:59:59'; 
         }
+        if ($selected_status) {
+            $where_clauses[] = " AND m3.meta_value = %s";
+            $filter_params[] = $selected_status;
+        }
 
         $all_params = array_merge($base_params, $filter_params);
         $where_sql = implode('', $where_clauses);
@@ -224,7 +257,6 @@ function kopor_admin_dashboard_view() {
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
         $total_entries = $wpdb->get_var($wpdb->prepare($sql_count, $all_params));
         
-        // COMPLIANCE FIX: Replace hard 25-entry limit with standard pagination
         $per_page = 25;
         $current_page = isset($_GET['kopor_paged']) ? max(1, intval($_GET['kopor_paged'])) : 1;
         $offset = ($current_page - 1) * $per_page;
@@ -252,12 +284,10 @@ function kopor_admin_dashboard_view() {
             echo '<div class="kopor-empty-state">' . esc_html__('No submissions found matching your criteria.', 'kosubmit-portal-lite') . '</div>';
         } else {
             $forms_cache = []; 
-            $all_statuses = kopor_get_submission_statuses();
-
+            
             echo '<div class="kopor-submissions-wrapper">';
             echo '<div class="kopor-submissions-list">';
             
-            // --- HEADER (Updated to 6 Columns) ---
             echo '<div class="kopor-list-header">';
             echo '<div class="kopor-list-cell">' . esc_html__('Entry ID', 'kosubmit-portal-lite') . '</div>';
             echo '<div class="kopor-list-cell">' . esc_html__('Client', 'kosubmit-portal-lite') . '</div>';
@@ -289,35 +319,28 @@ function kopor_admin_dashboard_view() {
                     'kopor_entry_nonce' => wp_create_nonce('kopor_view_entry_' . $entry->entry_id)
                 ], get_permalink());
                 
-                // --- ROW (Updated to 6 Columns) ---
                 echo '<div class="kopor-list-row">';
                 
-                // 1. ID
                 echo '<div class="kopor-list-cell kopor-list-cell-id" data-label="' . esc_attr__('Entry ID:', 'kosubmit-portal-lite') . '">';
                 echo '#' . esc_html($entry->entry_id);
                 echo '</div>';
                 
-                // 2. Client
                 echo '<div class="kopor-list-cell kopor-list-cell-client" data-label="' . esc_attr__('Client:', 'kosubmit-portal-lite') . '">';
                 echo '<strong>' . esc_html($client_name) . '</strong>'; 
                 echo '</div>';
                 
-                // 3. Form (Separated out)
                 echo '<div class="kopor-list-cell kopor-list-cell-form" data-label="' . esc_attr__('Form:', 'kosubmit-portal-lite') . '" style="font-size: 0.9em; opacity: 0.8;">';
                 echo esc_html($form_name);
                 echo '</div>';
                 
-                // 4. Date
                 echo '<div class="kopor-list-cell kopor-list-cell-date" data-label="' . esc_attr__('Date:', 'kosubmit-portal-lite') . '">';
                 echo esc_html(date_i18n(get_option('date_format'), strtotime($entry->date_created)));
                 echo '</div>';
                 
-                // 5. Status
                 echo '<div class="kopor-list-cell kopor-list-cell-status" data-label="' . esc_attr__('Status:', 'kosubmit-portal-lite') . '">';
                 echo '<span class="kopor-status-badge kopor-status-' . esc_attr($current_status) . '">' . esc_html($status_label) . '</span>';
                 echo '</div>';
                 
-                // 6. Action
                 echo '<div class="kopor-list-cell kopor-list-cell-action" data-label="">';
                 echo '<a href="' . esc_url($detail_url) . '" class="kopor-btn kopor-btn-primary">' . esc_html__('View Details', 'kosubmit-portal-lite') . '</a>';
                 echo '</div>';
@@ -327,14 +350,16 @@ function kopor_admin_dashboard_view() {
 
             echo '</div>'; 
             
-            // Render correct pagination links
-            $total_pages = ceil($total_entries / $per_page);
-            if (function_exists('kopor_render_pagination_links')) {
-                $current_params = [];
-                foreach (['form_filter', 'client_filter', 'assigned_staff_filter', 'start_date', 'end_date'] as $key) {
-                    if (isset($_GET[$key])) $current_params[$key] = sanitize_text_field(wp_unslash($_GET[$key]));
+            // Render correct pagination links safely
+            if (isset($total_entries, $per_page) && $total_entries > 0) {
+                $total_pages = ceil($total_entries / $per_page);
+                if (function_exists('kopor_render_pagination_links') && $total_pages > 1) {
+                    $current_params = [];
+                    foreach (['form_filter', 'client_filter', 'assigned_staff_filter', 'start_date', 'end_date'] as $key) {
+                        if (isset($_GET[$key])) $current_params[$key] = sanitize_text_field(wp_unslash($_GET[$key]));
+                    }
+                    echo wp_kses_post(kopor_render_pagination_links($total_pages, $current_page, $current_params));
                 }
-                echo wp_kses_post(kopor_render_pagination_links($total_pages, $current_page, $current_params));
             }
             
             echo '</div>'; 
@@ -348,7 +373,7 @@ function kopor_admin_dashboard_view() {
 
     $nonces = array(
         'staff_action' => wp_create_nonce('kopor_staff_action'),
-        'export_clients' => wp_create_nonce('kopor_export_clients') // Added nonce for CSV Export Upsell
+        'export_clients' => wp_create_nonce('kopor_export_clients') 
     );
 
     // ============================================
@@ -420,7 +445,6 @@ function kopor_admin_dashboard_view() {
             
             echo '<div style="display: flex; gap: 5px; justify-content: center;">';
             
-            // The Nonce for this action
             $staff_nonce = wp_create_nonce('kopor_staff_action');
 
             echo '<button class="kopor-btn kopor-btn-danger kopor-btn-sm kopor-delete-staff-btn" 
@@ -452,9 +476,13 @@ function kopor_admin_dashboard_view() {
     echo '<h3 style="margin-top: 0; margin-bottom: 10px;">' . esc_html__('Client Users', 'kosubmit-portal-lite') . '</h3>';
     echo '<p class="description" style="margin-bottom: 15px;">' . esc_html__('View client user information.', 'kosubmit-portal-lite') . '</p>';
 
-    // UPSELL INJECTION: Export CSV Pro Button moved below the description
+    // PRO EXPORT BUTTON
     echo '<div style="margin-bottom: 25px;">';
-    echo '<button type="button" class="kopor-btn kopor-btn-secondary" disabled style="opacity: 0.6; cursor: not-allowed;" title="' . esc_attr__('Available in Pro version', 'kosubmit-portal-lite') . '">' . esc_html__('Export CSV (Pro)', 'kosubmit-portal-lite') . '</button>';
+    if ( has_action('kopor_admin_dashboard_actions') ) {
+        do_action('kopor_admin_dashboard_actions');
+    } else {
+        echo '<button type="button" class="kopor-btn kopor-btn-secondary" disabled style="opacity: 0.6; cursor: not-allowed;" title="' . esc_attr__('Available in Pro version', 'kosubmit-portal-lite') . '">' . esc_html__('Export CSV (Pro)', 'kosubmit-portal-lite') . '</button>';
+    }
     echo '</div>';
 
     $client_users = get_users([
@@ -518,6 +546,10 @@ function kopor_admin_dashboard_view() {
     }
 
     echo '</div>'; 
+
+    // PRO ACTION HOOK:
+    do_action('kopor_admin_dashboard_settings_extra');
+
     echo '</div>'; 
     echo '</div>'; 
     

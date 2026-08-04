@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - Settings & Core Helpers Handler
- * Version: 12.2.3 (Compliant)
+ * Version: 13.0.0 (Compliant)
  * Provides and manages default field mappings, roles, and UI helper functions.
  */
 
@@ -210,7 +210,15 @@ function kopor_render_sidebar_stats() {
     $kopor_assigned_meta_key = get_option('kopor_assigned_staff_meta', 'assigned_staff');
     $kopor_submission_id_meta_key = get_option('kopor_submission_id_meta', 'hidden-2');
     $kopor_status_meta_key = get_option('kopor_submission_status_meta', 'submission_status');
-    $main_form_id = get_option('kopor_main_form_id');
+    
+    $monitored_forms = kopor_get_monitored_form_ids();
+    $monitored_forms = array_map('intval', array_filter($monitored_forms));
+    
+    if (empty($monitored_forms)) {
+        return '';
+    }
+    
+    $form_placeholders = implode(',', array_fill(0, count($monitored_forms), '%d'));
     
     $where_staff = '';
     $params_staff = [];
@@ -228,9 +236,9 @@ function kopor_render_sidebar_stats() {
          FROM {$wpdb->prefix}frmt_form_entry e
          LEFT JOIN {$wpdb->prefix}frmt_form_entry_meta m_secondary
             ON e.entry_id = m_secondary.entry_id AND m_secondary.meta_key = %s AND m_secondary.meta_value != ''
-         WHERE e.form_id = %d AND m_secondary.entry_id IS NULL" . $where_staff;
+         WHERE e.form_id IN ($form_placeholders) AND m_secondary.entry_id IS NULL" . $where_staff;
 
-    $params_total = array_merge([$kopor_submission_id_meta_key, $main_form_id], $params_staff);
+    $params_total = array_merge([$kopor_submission_id_meta_key], $monitored_forms, $params_staff);
     
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
     $total = $wpdb->get_var($wpdb->prepare($total_query, $params_total));
@@ -244,11 +252,12 @@ function kopor_render_sidebar_stats() {
             ON e.entry_id = m_status.entry_id AND m_status.meta_key = %s
          LEFT JOIN {$wpdb->prefix}frmt_form_entry_meta m_secondary
             ON e.entry_id = m_secondary.entry_id AND m_secondary.meta_key = %s AND m_secondary.meta_value != ''
-         WHERE e.form_id = %d AND m_secondary.entry_id IS NULL
+         WHERE e.form_id IN ($form_placeholders) AND m_secondary.entry_id IS NULL
          AND (m_status.meta_value IN ($pending_placeholders) OR m_status.meta_value IS NULL)" . $where_staff;
 
     $params_pending = array_merge(
-        [$kopor_status_meta_key, $kopor_submission_id_meta_key, $main_form_id],
+        [$kopor_status_meta_key, $kopor_submission_id_meta_key],
+        $monitored_forms,
         $pending_statuses,
         $params_staff
     );
@@ -262,10 +271,11 @@ function kopor_render_sidebar_stats() {
             ON e.entry_id = m_status.entry_id AND m_status.meta_key = %s AND m_status.meta_value = 'complete'
          LEFT JOIN {$wpdb->prefix}frmt_form_entry_meta m_secondary
             ON e.entry_id = m_secondary.entry_id AND m_secondary.meta_key = %s AND m_secondary.meta_value != ''
-         WHERE e.form_id = %d AND m_secondary.entry_id IS NULL" . $where_staff;
+         WHERE e.form_id IN ($form_placeholders) AND m_secondary.entry_id IS NULL" . $where_staff;
 
     $params_complete = array_merge(
-        [$kopor_status_meta_key, $kopor_submission_id_meta_key, $main_form_id],
+        [$kopor_status_meta_key, $kopor_submission_id_meta_key],
+        $monitored_forms,
         $params_staff
     );
 
@@ -298,12 +308,13 @@ function kopor_render_sidebar_stats() {
 }
 
 function kopor_is_main_form($form_id) {
-    $main_form_id = get_option('kopor_main_form_id');
+    $monitored_forms = kopor_get_monitored_form_ids();
     
-    if (!empty($main_form_id)) {
-        return ((int)$form_id === (int)$main_form_id);
+    if (!empty($monitored_forms)) {
+        return in_array((int)$form_id, $monitored_forms, true);
     }
     
+    // Fallback safety check
     $secondary_forms = [
         get_option('kopor_upload_client_review_form_id'),
         get_option('kopor_upload_final_form_id'),
@@ -316,6 +327,49 @@ function kopor_is_main_form($form_id) {
 function kopor_get_main_form_id() {
     $main_form_id = get_option('kopor_main_form_id');
     return !empty($main_form_id) ? (int)$main_form_id : null;
+}
+
+// ============================================
+// MULTI-FORM API HELPERS (Bridge for Pro)
+// ============================================
+
+/**
+ * 1. Get all main forms being tracked by the portal
+ */
+function kopor_get_monitored_form_ids() {
+    $main_form_id = get_option('kopor_main_form_id');
+    $forms = !empty($main_form_id) ? [ (int) $main_form_id ] : [];
+    
+    // PRO HOOK: Allows the Pro add-on to return an array of multiple form IDs
+    return apply_filters('kopor_monitored_form_ids', $forms);
+}
+
+/**
+ * 2. Get a specific meta key for a specific form
+ */
+function kopor_get_form_meta_key($form_id, $key_type) {
+    // Fallback to global defaults for Lite
+    $meta_key = get_option($key_type);
+    
+    // PRO HOOK: Allows Pro to check its workflow array and return the form-specific key
+    return apply_filters('kopor_form_meta_key', $meta_key, $form_id, $key_type);
+}
+
+/**
+ * 3. Get the associated secondary form (review, final, docs) for a given main form
+ */
+function kopor_get_secondary_form_id($main_form_id, $type) {
+    // Map the type to the global setting in Lite
+    $option_map = [
+        'review'      => 'kopor_upload_client_review_form_id',
+        'final'       => 'kopor_upload_final_form_id',
+        'client_docs' => 'kopor_upload_client_docs_form_id',
+    ];
+    
+    $form_id = isset($option_map[$type]) ? get_option($option_map[$type]) : '';
+    
+    // PRO HOOK: Allows Pro to return the specific secondary form tied to this workflow
+    return apply_filters('kopor_secondary_form_id', $form_id, $main_form_id, $type);
 }
 
 /**

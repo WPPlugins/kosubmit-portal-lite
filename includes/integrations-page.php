@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - Integrations Page Controller
- * Version: 12.2.3 (Compliant)
+ * Version: 13.0.0 (Compliant)
  * Handles the tabbed Integrations page with modular integration files
  */
 
@@ -49,6 +49,7 @@ function kopor_render_integrations_page() {
         return;
     }
 
+    // 1. Dependency Missing Error State
     if (function_exists('kopor_is_forminator_active') && !kopor_is_forminator_active()) {
         ?>
         <div class="wrap">
@@ -67,14 +68,19 @@ function kopor_render_integrations_page() {
         return;
     }
     
+    // 2. Main Page Render
     // COMPLIANCE FIX: Added wp_unslash to $_GET variable before sanitization
     // phpcs:ignore WordPress.Security.NonceVerification.Recommended
     $current_tab = isset($_GET['tab']) ? sanitize_key(wp_unslash($_GET['tab'])) : 'forminator';
     $base_url = admin_url('admin.php?page=kopor-integrations');
     
+    // The Pro check belongs here, right before the page renders!
+    $is_pro = apply_filters('kopor_is_pro_active', false);
+    $header_title = $is_pro ? esc_html__('Integrations', 'kosubmit-portal-lite') : esc_html__('Integrations (Lite)', 'kosubmit-portal-lite');
+    
     ?>
     <div class="wrap">
-        <h1>🔌 <?php esc_html_e('Integrations (Lite)', 'kosubmit-portal-lite'); ?></h1>
+        <h1><?php echo esc_html($header_title); ?></h1>
         <p><?php esc_html_e('Configure third-party integrations for your portal.', 'kosubmit-portal-lite'); ?></p>
         
         <h2 class="nav-tab-wrapper">
@@ -82,6 +88,10 @@ function kopor_render_integrations_page() {
                class="nav-tab <?php echo $current_tab === 'forminator' ? 'nav-tab-active' : ''; ?>">
                 <?php esc_html_e('Forminator', 'kosubmit-portal-lite'); ?>
             </a>
+            
+            <!-- PRO HOOK: Inject additional tabs here (e.g., QBO) -->
+            <?php do_action('kopor_integration_tabs', $current_tab, $base_url); ?>
+
             <a href="<?php echo esc_url(add_query_arg('tab', 'request', $base_url)); ?>" 
                class="nav-tab <?php echo $current_tab === 'request' ? 'nav-tab-active' : ''; ?>">
                 <?php esc_html_e('Request Integrations', 'kosubmit-portal-lite'); ?>
@@ -100,12 +110,17 @@ function kopor_render_integrations_page() {
                     break;
                     
                 case 'forminator':
-                default:
                     if (function_exists('kopor_render_forminator_tab')) {
                         kopor_render_forminator_tab();
                     } else {
                         echo '<div class="notice notice-error"><p>' . esc_html__('Forminator integration file not loaded.', 'kosubmit-portal-lite') . '</p></div>';
                     }
+                    break;
+
+                default:
+                    // PRO HOOK: Render the custom tab content
+                    do_action('kopor_integration_tab_content', $current_tab);
+                    break;
             }
             ?>
         </div>

@@ -2,7 +2,7 @@
 /**
  * kosubmit portal lite - Notification Templates
  * Email templates for all notification types
- * Version: 12.2.3 (Compliant)
+ * Version: 13.0.0 (Compliant)
  */
 
 // Exit if accessed directly
@@ -54,6 +54,13 @@ function kopor_get_notification_subject($type, $data = []) {
 }
 
 function kopor_get_notification_template($type, $vars = []) {
+    
+    // PRO HOOK: Check if Pro has a custom template to use instead
+    $custom_template = apply_filters('kopor_custom_email_template', false, $type, $vars);
+    if ( $custom_template ) {
+        return $custom_template;
+    }
+
     $template = '';
     
     switch ($type) {

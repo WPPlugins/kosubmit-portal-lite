@@ -1,6 +1,6 @@
 jQuery(document).ready(function($) {
 
-    console.log('kosubmit portal lite JS Loaded - Version 12.2.3 (Compliant)');
+    console.log('kosubmit portal lite JS Loaded - Version 13.0.0 (Compliant)');
 
     // --- 1. Tab Switching Logic & Memory ---
     var forceSettings = $('.kopor-toast-trigger').length > 0;
@@ -33,7 +33,7 @@ jQuery(document).ready(function($) {
         $(this).remove(); // clean up DOM
     });
 
-    // --- 2. 🔒 Save Button Handler for Admin Controls (SMART SAVING) ---
+    // --- 2.  Save Button Handler for Admin Controls (SMART SAVING) ---
     
     // Store initial values so we only fire AJAX if something actually changed
     $('.kopor-assign-select-manual').each(function() {
@@ -250,7 +250,7 @@ jQuery(document).ready(function($) {
                 success: function(response) {
                     if (response.success && response.data.has_new_entries) {
                         var $notification = $('<div class="kopor-new-entries-notification">' +
-                            '🔄 New entries available. <a href="#" class="kopor-refresh-now">Refresh now</a>' +
+                            ' New entries available. <a href="#" class="kopor-refresh-now">Refresh now</a>' +
                             '</div>');
                         
                         if ($('.kopor-new-entries-notification').length === 0) {
@@ -288,7 +288,7 @@ jQuery(document).ready(function($) {
         var metaKey = $button.data('meta-key');
         var $row = $button.closest('tr');
         
-        $button.prop('disabled', true).text('⏳');
+        $button.prop('disabled', true).text('');
         
         $.ajax({
             url: kopor_ajax.ajaxurl,
@@ -312,7 +312,7 @@ jQuery(document).ready(function($) {
                     koporShowToast('Note deleted', 'info');
                 } else {
                     koporShowToast(response.data || 'Failed to delete note', 'error');
-                    $button.prop('disabled', false).text('❌');
+                    $button.prop('disabled', false).text('');
                 }
             }
         });
@@ -330,7 +330,7 @@ jQuery(document).ready(function($) {
         var metaKey = $button.data('meta-key');
         var $row = $button.closest('tr');
         
-        $button.prop('disabled', true).text('⏳');
+        $button.prop('disabled', true).text('');
         
         $.ajax({
             url: kopor_ajax.ajaxurl,
@@ -354,7 +354,7 @@ jQuery(document).ready(function($) {
                     koporShowToast('Request deleted', 'info');
                 } else {
                     koporShowToast(response.data || 'Failed to delete request', 'error');
-                    $button.prop('disabled', false).text('❌');
+                    $button.prop('disabled', false).text('');
                 }
             }
         });
@@ -372,7 +372,7 @@ jQuery(document).ready(function($) {
         var documentEntryId = $button.data('document-entry-id');
         var nonce = $button.data('nonce');
         
-        $button.prop('disabled', true).text('⏳');
+        $button.prop('disabled', true).text('');
         
         $.ajax({
             url: kopor_ajax.ajaxurl,
@@ -389,7 +389,7 @@ jQuery(document).ready(function($) {
                     koporShowToast('Document deleted successfully', 'success');
                 } else {
                     koporShowToast(response.data || 'Failed to delete document', 'error');
-                    $button.prop('disabled', false).text('❌');
+                    $button.prop('disabled', false).text('');
                 }
             }
         });

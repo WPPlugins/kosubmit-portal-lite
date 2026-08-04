@@ -1,7 +1,7 @@
 <?php
 /**
  * Request Integrations Tab
- * Version: 12.2.3 (Compliant)
+ * Version: 13.0.0 (Compliant)
  * Displays contact information and upsells premium integrations like QBO.
  */
 
@@ -54,6 +54,7 @@ function kopor_render_request_tab() {
     <div class="request-tab-content">
         <div style="max-width: 800px;">
             
+            <?php if ( ! apply_filters( 'kopor_is_pro_active', false ) ) : ?>
             <div class="kopor-premium-upsell">
                 <div>
                 <h3><?php esc_html_e('Get more out of kreativekabbage kosubmit portal lite with Pro', 'kosubmit-portal-lite'); ?></h3>
@@ -64,6 +65,7 @@ function kopor_render_request_tab() {
                 <?php esc_html_e('View Pro Features', 'kosubmit-portal-lite'); ?>
                 </a>
             </div>
+            <?php endif; ?>
 
             <h2><?php esc_html_e('Request Additional Integrations', 'kosubmit-portal-lite'); ?></h2>
             
@@ -124,7 +126,7 @@ function kopor_render_request_tab() {
                     </div>
                     
                     <div style="padding: 15px; background: #f9f9f9; border-radius: 4px; border-left: 3px solid #0969da;">
-                        <strong>💳 <?php esc_html_e('Payment Processing', 'kosubmit-portal-lite'); ?></strong>
+                        <strong> <?php esc_html_e('Payment Processing', 'kosubmit-portal-lite'); ?></strong>
                         <ul style="font-size: 13px; color: #666; margin: 10px 0 0 0; padding-left: 20px;">
                             <li>Stripe</li>
                             <li>PayPal</li>

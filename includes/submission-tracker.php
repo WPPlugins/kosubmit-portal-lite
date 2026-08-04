@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - Submission Tracker
- * Version: 12.2.3 (Compliant)
+ * Version: 13.0.0 (Compliant)
  * Core logic for tracking statuses, notes, document requests, and file linkage.
  */
 
@@ -36,7 +36,11 @@ function kopor_get_entry_status($entry_id) {
     }
 
     $entry_id = intval($entry_id);
-    $status_key = get_option('kopor_submission_status_meta', KOPOR_STATUS_META);
+    
+    // Fetch form ID to get the correct meta key
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+    $form_id = $wpdb->get_var($wpdb->prepare("SELECT form_id FROM {$wpdb->prefix}frmt_form_entry WHERE entry_id = %d", $entry_id));
+    $status_key = kopor_get_form_meta_key($form_id, 'kopor_submission_status_meta');
 
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $status_meta = $wpdb->get_var( $wpdb->prepare(
@@ -57,12 +61,16 @@ function kopor_update_entry_status($entry_id, $new_status) {
     }
     
     $entry_id = intval($entry_id);
-    $status_key = get_option('kopor_submission_status_meta', KOPOR_STATUS_META);
     
     $valid_statuses = array_keys(kopor_get_submission_statuses());
     if (!in_array($new_status, $valid_statuses)) {
         return false;
     }
+    
+    // Fetch form ID to get the correct meta key
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+    $form_id = $wpdb->get_var($wpdb->prepare("SELECT form_id FROM {$wpdb->prefix}frmt_form_entry WHERE entry_id = %d", $entry_id));
+    $status_key = kopor_get_form_meta_key($form_id, 'kopor_submission_status_meta');
     
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $existing = $wpdb->get_var($wpdb->prepare(

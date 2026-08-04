@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - Core Settings
- * Version: 12.2.3 (Compliant)
+ * Version: 13.0.0 (Compliant)
  * Manages URLs, Page IDs, User Roles, and General Settings.
  */
 
@@ -16,9 +16,13 @@ if ( defined('KOPOR_PATH') ) {
 }
 
 function kopor_add_portal_settings_menu() {
+    $is_pro = apply_filters('kopor_is_pro_active', false);
+    $menu_title = $is_pro ? esc_html__('kosubmit portal pro', 'kosubmit-portal-lite') : esc_html__('kosubmit portal lite', 'kosubmit-portal-lite');
+    $page_title = $is_pro ? esc_html__('kreativekabbage kosubmit portal pro', 'kosubmit-portal-lite') : esc_html__('kreativekabbage kosubmit portal lite', 'kosubmit-portal-lite');
+
     add_menu_page(
-        esc_html__('kreativekabbage kosubmit portal lite', 'kosubmit-portal-lite'), 
-        esc_html__('kosubmit portal lite', 'kosubmit-portal-lite'), 
+        $page_title, 
+        $menu_title, 
         'manage_options',
         'kopor-portal-settings', 
         'kopor_render_settings_page', 
@@ -126,6 +130,7 @@ function kopor_render_settings_page() {
         return;
     }
     
+    // 1. Dependency Missing Error State
     if (function_exists('kopor_is_forminator_active') && !kopor_is_forminator_active()) {
         ?>
         <div class="wrap">
@@ -144,9 +149,13 @@ function kopor_render_settings_page() {
         return; 
     }
     
+    // 2. Main Page Render (This is where the Pro check belongs!)
+    $is_pro = apply_filters('kopor_is_pro_active', false);
+    $header_title = $is_pro ? esc_html__('Core Settings', 'kosubmit-portal-lite') : esc_html__('Core Settings (Lite)', 'kosubmit-portal-lite');
+    
     ?>
     <div class="wrap">
-        <h1><?php esc_html_e('Core Settings (Lite)', 'kosubmit-portal-lite'); ?></h1>
+        <h1><?php echo esc_html($header_title); ?></h1>
         
         <?php 
         settings_errors();
@@ -185,13 +194,13 @@ function kopor_render_settings_page() {
 function kopor_render_login_url_field() {
     $value = get_option('kopor_login_url');
     echo '<input type="url" name="kopor_login_url" value="' . esc_attr($value) . '" class="regular-text" placeholder="https://yourdomain.com/login/">';
-    echo '<p class="description">' . esc_html__('Enter the full URL to your front-end login page including "https://". Leave blank for default (show login unavailable message)', 'kosubmit-portal-lite') . '</p>';
+    echo '<p class="description">' . esc_html__('Enter the full URL to your front-end login page including "https://". Leave blank for default (show login unavailable message) - Leaving blank will also disable document requests.', 'kosubmit-portal-lite') . '</p>';
 }
 
 function kopor_render_signup_url_field() {
     $value = get_option('kopor_signup_url');
     echo '<input type="url" name="kopor_signup_url" value="' . esc_attr($value) . '" class="regular-text" placeholder="https://yourdomain.com/sign-up/">';
-    echo '<p class="description">' . esc_html__('Enter the full URL to your front-end sign-up page including "https://". Leave blank for default (show sign-up unavailable message)', 'kosubmit-portal-lite') . '</p>';
+    echo '<p class="description">' . esc_html__('Enter the full URL to your front-end sign-up page including "https://". Leave blank for default (show sign-up unavailable message) - Leaving blank will also disable document requests.', 'kosubmit-portal-lite') . '</p>';
 }
 
 function kopor_render_portal_page_id_field() {
@@ -232,7 +241,7 @@ function kopor_render_role_section_description() {
     
     // NEW COMPLIANT ROLE ASSIGNMENT INSTRUCTION
     echo '<div style="background: #fff; border: 1px solid #ccd0d4; padding: 15px; margin-top: 15px; border-radius: 4px;">';
-    echo '<p><strong>💡 ' . esc_html__('How to assign the Portal Client role automatically:', 'kosubmit-portal-lite') . '</strong></p>';
+    echo '<p><strong> ' . esc_html__('How to assign the Portal Client role automatically:', 'kosubmit-portal-lite') . '</strong></p>';
     echo '<p>' . esc_html__('To ensure new users can access the portal immediately upon registering, you can assign them the Client role in one of two ways:', 'kosubmit-portal-lite') . '</p>';
     echo '<ol style="margin-left: 20px; list-style: decimal;">';
     echo '<li>' . wp_kses_post( __('<strong>Using Forminator:</strong> If using a Forminator User Registration form, map the assigned role to "Portal Client" in the form\'s Registration settings.', 'kosubmit-portal-lite') ) . '</li>';

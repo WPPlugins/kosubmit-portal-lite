@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       kosubmit portal lite
  * Description:       Role-aware client portal with form entry dashboards, workflow tracking, and staff assignment.
- * Version:           12.2.3
+ * Version:           13.0.0
  * Author:            kreativekabbage
  * Requires at least: 6.8
  * Tested up to:      7.0.2
@@ -15,7 +15,7 @@
 defined( 'ABSPATH' ) || die;
 
 if ( ! defined( 'KOPOR_VERSION' ) ) {
-    define('KOPOR_VERSION', '12.1.11'); 
+    define('KOPOR_VERSION', '13.0.0'); 
 }
 
 // Define constants
@@ -58,9 +58,6 @@ require_once KOPOR_PATH . 'includes/frontend-settings-ajax.php';
 
 // Entry Detail Page Handler
 require_once KOPOR_PATH . 'includes/entry-detail-page.php';
-
-// Forminator Specific Enhancements (Lite Base)
-require_once KOPOR_PATH . 'includes/integrations/forminator/form-access-control.php';
 
 // Quick Guide and Upsell Pages
 require_once KOPOR_PATH . 'includes/upsell-handler.php';
@@ -107,7 +104,9 @@ function kopor_enqueue_assets() {
 add_action('wp_enqueue_scripts', 'kopor_enqueue_assets', 15);
 
 // Enqueue assets for DASHBOARDS
-add_action('admin_enqueue_scripts', function($hook) {
+add_action('admin_enqueue_scripts', 'kopor_enqueue_dashboard_admin_assets');
+
+function kopor_enqueue_dashboard_admin_assets($hook) {
     if (strpos($hook, 'kosubmit-portal-lite') !== false || strpos($hook, 'kopor-') !== false) {
         
         wp_enqueue_style('kopor-admin-style', KOPOR_URL . 'assets/kopor-style.css', [], KOPOR_VERSION);
@@ -120,7 +119,7 @@ add_action('admin_enqueue_scripts', function($hook) {
             'ajaxurl'  => admin_url('admin-ajax.php')
         ]);
     }
-});
+};
 
 /**
  * Add "Get Pro" link to the plugin action links

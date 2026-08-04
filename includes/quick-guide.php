@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - Quick Guide & Upgrade Page
- * Version: 12.2.3 (Compliant)
+ * Version: 13.0.0 (Compliant)
  * Renders the "Quick Guide" setup instructions and the dedicated "Upgrade" tab.
  */
 
@@ -59,14 +59,16 @@ function kopor_enqueue_quick_guide_styles($hook) {
 add_action('admin_menu', 'kopor_add_upgrade_menu_item', 101);
 
 function kopor_add_upgrade_menu_item() {
-    add_submenu_page(
-        'kopor-portal-settings', 
-        esc_html__('Upgrade to Pro', 'kosubmit-portal-lite'),
-        '<span style="color: #f56e28; font-weight: bold;">' . esc_html__('Upgrade to Pro', 'kosubmit-portal-lite') . '</span>',
-        'manage_options',
-        'kopor-upgrade', 
-        'kopor_render_upgrade_page' 
-    );
+    if ( ! apply_filters( 'kopor_is_pro_active', false ) ) {
+        add_submenu_page(
+            'kopor-portal-settings', 
+            esc_html__('Upgrade to Pro', 'kosubmit-portal-lite'),
+            '<span style="color: #f56e28; font-weight: bold;">' . esc_html__('Upgrade to Pro', 'kosubmit-portal-lite') . '</span>',
+            'manage_options',
+            'kopor-upgrade', 
+            'kopor_render_upgrade_page' 
+        );
+    }
 }
 
 /**
@@ -102,8 +104,8 @@ function kopor_render_quick_guide_page() {
                 <h3><?php esc_html_e('Forminator Setup', 'kosubmit-portal-lite'); ?></h3>
                 <p><?php esc_html_e('Create your forms in Forminator. You need at least one "Main Intake Form".', 'kosubmit-portal-lite'); ?></p>
                 <ul style="list-style: disc; margin-left: 20px; color: #666; font-size: 13px;">
-                    <li><?php esc_html_e('Go to the Portal Integrations tab.', 'kosubmit-portal-lite'); ?></li>
-                    <li><?php esc_html_e('Select your Form ID from the dropdown.', 'kosubmit-portal-lite'); ?></li>
+                    <li><?php esc_html_e('Go to Portal > Integrations > Forminator.', 'kosubmit-portal-lite'); ?></li>
+                    <li><?php esc_html_e('Enter your Main Intake Form ID.', 'kosubmit-portal-lite'); ?></li>
                     <li><?php esc_html_e('Map the essential fields (Name, Email, etc).', 'kosubmit-portal-lite'); ?></li>
                 </ul>
             </div>
@@ -154,16 +156,18 @@ function kopor_render_quick_guide_page() {
             
         </div>
         
+        <?php if ( ! apply_filters( 'kopor_is_pro_active', false ) ) : ?>
         <div class="kopor-guide-header">
             <div>
-            <h3><?php esc_html_e('Get more out of kreativekabbage kosubmit portal lite with Pro', 'kosubmit-portal-lite'); ?></h3>
-            <p><?php esc_html_e('Integrations, white labeling, advanced settings and more.', 'kosubmit-portal-lite'); ?></p>
+            <h3><?php esc_html_e('Get more out of kosubmit portal lite with Pro', 'kosubmit-portal-lite'); ?></h3>
+            <p><?php esc_html_e('Multi-Form Workflows, Integrations, white labeling, advanced settings and more.', 'kosubmit-portal-lite'); ?></p>
             </div>
             
             <a href="<?php echo esc_url(admin_url('admin.php?page=kopor-upgrade')); ?>" class="kopor-cta-button" style="background: transparent; border: 1px solid #c7ae6a; color: #c7ae6a;">
                 <?php esc_html_e('View Pro Features', 'kosubmit-portal-lite'); ?>
             </a>
         </div>
+        <?php endif; ?>
         
     </div>
     <?php
@@ -178,8 +182,8 @@ function kopor_render_upgrade_page() {
         
         <div class="kopor-guide-header" style="border-left-color: #c7ae6a;">
             <div>
-            <h1 style="color: #c7ae6a;"><?php esc_html_e('Upgrade to kreativekabbage kosubmit portal lite Pro', 'kosubmit-portal-lite'); ?></h1>
-            <p><?php esc_html_e('Take your client portal to the next level with automation, QuickBooks sync, and white-labeling.', 'kosubmit-portal-lite'); ?></p>
+            <h1 style="color: #c7ae6a;"><?php esc_html_e('Upgrade to kosubmit portal pro', 'kosubmit-portal-lite'); ?></h1>
+            <p><?php esc_html_e('Take your client portal to the next level with Multi-Form Workflows, QuickBooks sync, and white-labeling.', 'kosubmit-portal-lite'); ?></p>
             </div>
             <?php if (class_exists('kopor_upsell')): ?>
             <a href="<?php echo esc_url( kopor_upsell::PRO_PURCHASE_URL ); ?>" target="_blank" class="kopor-cta-button">
@@ -209,6 +213,11 @@ function kopor_render_upgrade_page() {
                         <td class="kopor-pro-col"><span class="kopor-check">✓</span></td>
                     </tr>
                     <tr>
+                        <td><strong><?php esc_html_e('Multi-Form Workflows', 'kosubmit-portal-lite'); ?></strong><br><span class="description"><?php esc_html_e('Manage multiple intake forms and unique pipelines', 'kosubmit-portal-lite'); ?></span></td>
+                        <td><span class="kopor-cross">✕ (Single Form Only)</span></td>
+                        <td class="kopor-pro-col"><span class="kopor-check">✓ (Unlimited Workflows)</span></td>
+                    </tr>
+                    <tr>
                         <td><strong><?php esc_html_e('Basic Email Notifications', 'kosubmit-portal-lite'); ?></strong><br><span class="description"><?php esc_html_e('Default automated email templates', 'kosubmit-portal-lite'); ?></span></td>
                         <td><span class="kopor-check">✓</span></td>
                         <td class="kopor-pro-col"><span class="kopor-check">✓</span></td>
@@ -224,12 +233,7 @@ function kopor_render_upgrade_page() {
                         <td class="kopor-pro-col"><span class="kopor-check">✓</span></td>
                     </tr>
                     <tr>
-                        <td><strong><?php esc_html_e('Advanced Form Tools', 'kosubmit-portal-lite'); ?></strong><br><span class="description"><?php esc_html_e('Auto-fill previous year data & validation', 'kosubmit-portal-lite'); ?></span></td>
-                        <td><span class="kopor-cross">✕</span></td>
-                        <td class="kopor-pro-col"><span class="kopor-check">✓</span></td>
-                    </tr>
-                    <tr>
-                        <td><strong><?php esc_html_e('White Labeling', 'kosubmit-portal-lite'); ?></strong><br><span class="description"><?php esc_html_e('Custom colors, branding & logos', 'kosubmit-portal-lite'); ?></span></td>
+                        <td><strong><?php esc_html_e('White Labeling', 'kosubmit-portal-lite'); ?></strong><br><span class="description"><?php esc_html_e('Custom colors, styling, & buttons', 'kosubmit-portal-lite'); ?></span></td>
                         <td><span class="kopor-cross">✕</span></td>
                         <td class="kopor-pro-col"><span class="kopor-check">✓</span></td>
                     </tr>

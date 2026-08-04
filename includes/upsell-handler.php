@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - Upsell & Premium Link Handler
- * Version: 12.2.3 (Compliant)
+ * Version: 13.0.0 (Compliant)
  * Provides purchase links and compliant upsell banners for the Free version.
  * (Arbitrary trialware limits removed per WP.org guidelines).
  */
@@ -27,8 +27,14 @@ class kopor_upsell {
      * * @param string $feature_name Optional name of the premium feature.
      * @param bool   $block_content Unused in Lite, kept for signature compatibility.
      */
+
     public static function render_upgrade_banner($feature_name = '', $block_content = true) {
         
+        // If the Pro Add-on is active, it will hook into this filter and return true, hiding the upsell.
+        if ( apply_filters( 'kopor_is_pro_active', false ) ) {
+            return;
+        }
+
         if ($feature_name) {
             /* translators: %s: Feature name */
             $title = sprintf(esc_html__('%s is a Pro Feature', 'kosubmit-portal-lite'), $feature_name);
@@ -36,7 +42,7 @@ class kopor_upsell {
             $title = esc_html__('Upgrade to Pro', 'kosubmit-portal-lite');
         }
             
-        $message = esc_html__('Unlock QuickBooks integration, advanced workflow automation, full customization, and customized email notifications.', 'kosubmit-portal-lite');
+        $message = esc_html__('Unlock Multi-Form Workflows, QuickBooks integration, full customization, and advanced email notifications.', 'kosubmit-portal-lite');
         
         ?>
         <div class="kopor-pro-banner" style="background: #fff; border-left: 4px solid #c7ae6a; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">

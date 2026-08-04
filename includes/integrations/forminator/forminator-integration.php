@@ -1,7 +1,7 @@
 <?php
 /**
  * Forminator Integration Tab
- * Version: 12.2.3 (Compliant Free Version)
+ * Version: 13.0.0 (Compliant Free Version)
  * Handles Forminator form integration settings and field mapping for kosubmit portal lite.
  */
 
@@ -124,7 +124,7 @@ function kopor_render_forminator_tab() {
                     <tr>
                         <th colspan="2">
                             <h3><?php esc_html_e('Document Management Settings (Form IDs)', 'kosubmit-portal-lite'); ?></h3>
-                            <p style="font-weight: normal; color: #666;"><?php esc_html_e('Enter the Forminator IDs for the dedicated upload forms.', 'kosubmit-portal-lite'); ?></p>
+                            <p style="font-weight: normal; color: #666;"><?php esc_html_e('Enter the Forminator IDs for the dedicated upload forms. Leaving blank will disable document uploads.', 'kosubmit-portal-lite'); ?></p>
                         </th>
                     </tr>
                     <tr>
@@ -161,7 +161,7 @@ function kopor_render_forminator_tab() {
 function kopor_render_main_form_id_field() {
     $value = get_option('kopor_main_form_id');
     echo '<input type="number" name="kopor_main_form_id" value="' . esc_attr($value) . '" class="regular-text">';
-    echo '<p class="description">' . esc_html__('The Forminator form ID for your main client submission form.', 'kosubmit-portal-lite') . '</p>';
+    echo '<p class="description">' . esc_html__('The Forminator form ID for your main client submission form. If not set, will default to 0 and no entries will be shown.', 'kosubmit-portal-lite') . '</p>';
 }
 
 function kopor_render_client_name_field() {
@@ -207,19 +207,19 @@ function kopor_render_status_meta_field() {
 function kopor_render_upload_client_review_form_id() {
     $value = get_option('kopor_upload_client_review_form_id');
     echo '<input type="number" name="kopor_upload_client_review_form_id" value="' . esc_attr($value) . '" class="regular-text">';
-    echo '<p class="description">' . wp_kses_post(__('Forminator ID for Staff to upload documents for client review. (Sets status to <strong>awaiting_client_review</strong>).', 'kosubmit-portal-lite')) . '</p>';
+    echo '<p class="description">' . wp_kses_post(__('Forminator ID for Staff to upload documents for client review. (Sets status to <strong>awaiting_client_review</strong>). If not set, will default to 0 and uploads will be disabled.', 'kosubmit-portal-lite')) . '</p>';
 }
 
 function kopor_render_upload_final_form_id() {
     $value = get_option('kopor_upload_final_form_id');
     echo '<input type="number" name="kopor_upload_final_form_id" value="' . esc_attr($value) . '" class="regular-text">';
-    echo '<p class="description">' . wp_kses_post(__('Forminator ID for Staff to upload the final document. (Sets status to <strong>complete</strong>).', 'kosubmit-portal-lite')) . '</p>';
+    echo '<p class="description">' . wp_kses_post(__('Forminator ID for Staff to upload the final document. (Sets status to <strong>complete</strong>). If not set, will default to 0 and uploads will be disabled.', 'kosubmit-portal-lite')) . '</p>';
 }
 
 function kopor_render_upload_client_docs_form_id() {
     $value = get_option('kopor_upload_client_docs_form_id');
     echo '<input type="number" name="kopor_upload_client_docs_form_id" value="' . esc_attr($value) . '" class="regular-text">';
-    echo '<p class="description">' . wp_kses_post(__('Forminator ID for Client to upload requested supporting documents. (Triggered by status <strong>awaiting_client_docs</strong>).', 'kosubmit-portal-lite')) . '</p>';
+    echo '<p class="description">' . wp_kses_post(__('Forminator ID for Client to upload requested supporting documents. (Triggered by status <strong>awaiting_client_docs</strong>). If not set, will default to 0 and uploads will be disabled.', 'kosubmit-portal-lite')) . '</p>';
 }
 
 function kopor_render_main_form_page_id_field() {

@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - Entry Detail Page
- * Version: 12.2.3 (Compliant)
+ * Version: 13.0.0 (Compliant)
  * Renders the detail view for a specific form submission.
  */
 
@@ -33,19 +33,7 @@ function kopor_render_entry_detail_page($entry_id) {
     
     $entry_id = intval($entry_id);
     
-    $current_user = wp_get_current_user();
-    $roles = kopor_get_portal_roles();
-    $user_roles = (array) $current_user->roles;
-    
-    $is_admin = current_user_can('manage_options') || in_array($roles['admin'], $user_roles);
-    $is_staff = in_array($roles['staff'], $user_roles);
-    $is_client = in_array($roles['client'], $user_roles);
-    
-    $kopor_client_meta_key = get_option('kopor_client_name_meta');
-    $kopor_assigned_meta_key = get_option('kopor_assigned_staff_meta');
-    $kopor_status_meta_key = get_option('kopor_submission_status_meta', 'submission_status');
-    $kopor_user_id_meta_key = get_option('kopor_user_id_meta');
-    
+    // FETCH FORM ID FIRST
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $entry_data = $wpdb->get_row($wpdb->prepare("
         SELECT form_id, date_created FROM {$wpdb->prefix}frmt_form_entry WHERE entry_id = %d
@@ -54,6 +42,28 @@ function kopor_render_entry_detail_page($entry_id) {
     if (!$entry_data) {
         return '<p class="kopor-error">' . esc_html__('Submission not found.', 'kosubmit-portal-lite') . '</p>';
     }
+    
+    $form_id = $entry_data->form_id;
+    
+    $current_user = wp_get_current_user();
+    $roles = kopor_get_portal_roles();
+    $user_roles = (array) $current_user->roles;
+    
+    $is_admin = current_user_can('manage_options') || in_array($roles['admin'], $user_roles);
+    $is_staff = in_array($roles['staff'], $user_roles);
+    $is_client = in_array($roles['client'], $user_roles);
+    
+    // USE DYNAMIC META KEY LOOKUPS BASED ON FORM ID
+    $kopor_client_meta_key = kopor_get_form_meta_key($form_id, 'kopor_client_name_meta');
+    $kopor_assigned_meta_key = kopor_get_form_meta_key($form_id, 'kopor_assigned_staff_meta');
+    $kopor_status_meta_key = kopor_get_form_meta_key($form_id, 'kopor_submission_status_meta');
+    $kopor_user_id_meta_key = kopor_get_form_meta_key($form_id, 'kopor_user_id_meta');
+    $kopor_user_email_meta_key = kopor_get_form_meta_key($form_id, 'kopor_user_email_meta');
+    
+    // Check if Authentication URLs are properly configured
+    $login_url = get_option('kopor_login_url');
+    $signup_url = get_option('kopor_signup_url');
+    $auth_configured = !empty($login_url) && !empty($signup_url);
     
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $meta = $wpdb->get_results($wpdb->prepare("
@@ -68,12 +78,10 @@ function kopor_render_entry_detail_page($entry_id) {
     $client_name = $meta_data[$kopor_client_meta_key] ?? 'N/A';
     $assigned_staff = $meta_data[$kopor_assigned_meta_key] ?? '';
     $current_status = $meta_data[$kopor_status_meta_key] ?? 'new_application';
-    $kopor_user_email_meta_key = get_option('kopor_user_email_meta', 'email-1');
     $submitting_user_id = $meta_data[$kopor_user_id_meta_key] ?? 0;
     $submitting_user_email = $meta_data[$kopor_user_email_meta_key] ?? '';
     
     if ($is_client && !$is_staff && !$is_admin) {
-        // Check ID match, OR hidden field email match, OR fallback email field match
         $is_owner = (intval($submitting_user_id) === intval($current_user->ID)) || 
                     ($submitting_user_id === $current_user->user_email) ||
                     (!empty($submitting_user_email) && $submitting_user_email === $current_user->user_email);
@@ -89,15 +97,16 @@ function kopor_render_entry_detail_page($entry_id) {
         }
     }
     
-    $form = Forminator_API::get_form($entry_data->form_id);
-    $form_name = $form && isset($form->settings['formName']) ? $form->settings['formName'] : 'Form #' . intval($entry_data->form_id);
+    $form = Forminator_API::get_form($form_id);
+    $form_name = $form && isset($form->settings['formName']) ? $form->settings['formName'] : 'Form #' . intval($form_id);
     
     $all_statuses = kopor_get_submission_statuses();
     $status_label = $all_statuses[$current_status] ?? __('Unknown Status', 'kosubmit-portal-lite');
     
-    $review_form_id = get_option('kopor_upload_client_review_form_id');
-    $final_form_id = get_option('kopor_upload_final_form_id');
-    $client_docs_form_id = get_option('kopor_upload_client_docs_form_id');
+    // USE DYNAMIC SECONDARY FORM LOOKUPS
+    $review_form_id = kopor_get_secondary_form_id($form_id, 'review');
+    $final_form_id = kopor_get_secondary_form_id($form_id, 'final');
+    $client_docs_form_id = kopor_get_secondary_form_id($form_id, 'client_docs');
     
     $linked_documents = kopor_get_linked_documents($entry_id);
     $linked_entries = kopor_get_linked_entries_enhanced($entry_id);
@@ -160,13 +169,20 @@ function kopor_render_entry_detail_page($entry_id) {
                 <?php endif; ?>
             </div>
             
-            <div class="kopor-detail-actions">
-                <button type="button" class="kopor-btn kopor-btn-secondary" disabled style="opacity: 0.6; cursor: not-allowed;" title="<?php esc_attr_e('Available in Pro version', 'kosubmit-portal-lite'); ?>">
-                <?php esc_html_e('Print (Pro)', 'kosubmit-portal-lite'); ?>
-                </button>
+        <div class="kopor-detail-actions">
+                <?php if ( has_action('kopor_entry_detail_actions') ) : ?>
+                    <?php do_action('kopor_entry_detail_actions', $entry_id); ?>
+                <?php else : ?>
+                    <button type="button" class="kopor-btn kopor-btn-secondary" disabled style="opacity: 0.6; cursor: not-allowed;" title="<?php esc_attr_e('Available in Pro version', 'kosubmit-portal-lite'); ?>">
+                    <?php esc_html_e('Print (Pro)', 'kosubmit-portal-lite'); ?>
+                    </button>
+                <?php endif; ?>
             </div>
         </div>
         
+        <!-- PRO HOOK: Inject Main Column Widgets (Like QBO Invoice) -->
+        <?php do_action('kopor_entry_detail_main_content', $entry_id); ?>
+
         <div class="kopor-collapse-controls">
             <a href="#" class="kopor-btn kopor-btn-primary kopor-expand-all"><?php esc_html_e('Expand All', 'kosubmit-portal-lite'); ?></a>
             <a href="#" class="kopor-btn kopor-btn-primary kopor-collapse-all"><?php esc_html_e('Collapse All', 'kosubmit-portal-lite'); ?></a>
@@ -285,7 +301,7 @@ function kopor_render_entry_detail_page($entry_id) {
                                         <tr>
                                             <td>
                                                 <a href="<?php echo esc_url($file['url']); ?>" target="_blank" class="kopor-file-link">
-                                                    📄 <?php echo esc_html($file['name']); ?>
+                                                     <?php echo esc_html($file['name']); ?>
                                                 </a>
                                             </td>
                                             <td><?php echo esc_html(gmdate('M j, Y g:i a', strtotime($doc['date_created']))); ?></td>
@@ -301,8 +317,12 @@ function kopor_render_entry_detail_page($entry_id) {
                             <?php endforeach; ?>
                         </tbody>
                     </table>
+
                 <?php endif; ?>
             </div>
+                    
+                    <!-- PRO HOOK: Inject additional document sections (like QBO Invoice) -->
+                    <?php do_action('kopor_related_documents_extra', $entry_id); ?>
 
             </div>
         </div>
@@ -434,7 +454,7 @@ function kopor_render_entry_detail_page($entry_id) {
         <?php endif; ?>
 
             
-            <?php if ($review_form_id): ?>
+            <?php if ($review_form_id && $auth_configured): ?>
             <div id="kopor-modal-review-<?php echo esc_attr($entry_id); ?>" 
                  class="kopor-hidden-form-container" 
                  data-entry-id="<?php echo esc_attr($entry_id); ?>" 
@@ -515,7 +535,7 @@ function kopor_render_entry_detail_page($entry_id) {
             </div>
             <?php endif; ?>
             
-            <?php if ($final_form_id): ?>
+            <?php if ($final_form_id && $auth_configured): ?>
             <div id="kopor-modal-final-<?php echo esc_attr($entry_id); ?>" 
                  class="kopor-hidden-form-container" 
                  data-entry-id="<?php echo esc_attr($entry_id); ?>" 
@@ -596,7 +616,7 @@ function kopor_render_entry_detail_page($entry_id) {
             </div>
             <?php endif; ?>
             
-       <?php if ($is_client && $client_docs_form_id && ($current_status === 'awaiting_client_docs' || !empty($document_requests))): ?>
+       <?php if ($is_client && $auth_configured && $client_docs_form_id && ($current_status === 'awaiting_client_docs' || !empty($document_requests))): ?>
         <div class="kopor-detail-card kopor-client-upload-card">
             <?php if ($current_status === 'awaiting_client_docs'): ?>
                 <h3><?php esc_html_e('Action Required: Upload Documents', 'kosubmit-portal-lite'); ?></h3>
@@ -883,40 +903,21 @@ function kopor_render_entry_detail_page($entry_id) {
                 </div>
                 
                 <div class="kopor-sidebar-card">
-                    <h3><?php esc_html_e('Request Documents', 'kosubmit-portal-lite'); ?></h3>
-    
-                        <?php 
-                        // Fetch the URL settings (Replace these option keys with your exact database keys if they differ)
-                        $login_url = get_option('kopor_login_url'); 
-                        $signup_url = get_option('kopor_signup_url'); 
-    
-                        // If either URL is missing, show the warning instead of the form
-                        if (empty($login_url) || empty($signup_url)): 
-                        ?>
-                        <div style="background: #fff3cd; border-left: 4px solid #856404; padding: 12px; border-radius: 4px; font-size: 13px; color: #856404; margin-bottom: 10px;">
-                        <strong><?php esc_html_e('Setup Required', 'kosubmit-portal-lite'); ?></strong><br>
-                        <?php esc_html_e('Authentication URLs are not configured. To enable document requests, please set your Custom Login and Sign-up URLs in Core Settings so clients can access the portal.', 'kosubmit-portal-lite'); ?>
-                        </div>
-                        <?php else: ?>
-                    <form class="kopor-doc-request-form" data-entry-id="<?php echo esc_attr($entry_id); ?>">
-                        <textarea class="kopor-input" name="kopor_doc_request_text" rows="4" placeholder="<?php esc_attr_e('Describe what documents you need from the client...', 'kosubmit-portal-lite'); ?>" required></textarea>
-                        <button type="button" class="kopor-btn kopor-btn-primary kopor-add-doc-request-btn" data-entry-id="<?php echo esc_attr($entry_id); ?>" data-nonce="<?php echo esc_attr(wp_create_nonce('kopor_v5_nonce_action')); ?>"><?php esc_html_e('Send Request', 'kosubmit-portal-lite'); ?></button>
-                        <p class="kopor-helper-text">
-                        <?php esc_html_e('Updates status to "Awaiting Client Documents"', 'kosubmit-portal-lite'); ?>
-                        </p>
-                    </form>
-                    <?php endif; ?>
-                </div>
-                
-                <div class="kopor-sidebar-card">
                     <h3><?php esc_html_e('Upload Documents', 'kosubmit-portal-lite'); ?></h3>
                     <div class="kopor-sidebar-upload-buttons">
                         
-                        <?php if (!$review_form_id && !$final_form_id): ?>
+                        <?php if (!$auth_configured): ?>
                             <div style="background: #fff3cd; border-left: 4px solid #856404; padding: 12px; border-radius: 4px; font-size: 13px; color: #856404; margin-bottom: 10px;">
                                 <strong><?php esc_html_e('Setup Required', 'kosubmit-portal-lite'); ?></strong><br>
-                                <?php esc_html_e('Upload forms are not configured. Link your Forminator forms in Settings > Form Integrations to enable file uploads.', 'kosubmit-portal-lite'); ?>
+                                <?php esc_html_e('Authentication URLs are not configured. To enable document uploads, please contact your site/system administrator.', 'kosubmit-portal-lite'); ?>
                             </div>
+                            
+                        <?php elseif (!$review_form_id && !$final_form_id): ?>
+                            <div style="background: #fff3cd; border-left: 4px solid #856404; padding: 12px; border-radius: 4px; font-size: 13px; color: #856404; margin-bottom: 10px;">
+                                <strong><?php esc_html_e('Setup Required', 'kosubmit-portal-lite'); ?></strong><br>
+                                <?php esc_html_e('Upload forms are not configured. Please contact your site/system administrator.', 'kosubmit-portal-lite'); ?>
+                            </div>
+                            
                         <?php else: ?>
                         
                             <?php if ($review_form_id): ?>
@@ -1178,7 +1179,7 @@ function kopor_format_field_value($value) {
                             ? $file_data['file_name'][$index] 
                             : basename((string)$url);
                         
-                        $extracted_links[] = '<a href="' . esc_url((string)$url) . '" target="_blank" class="kopor-file-link">📄 ' . esc_html($name) . '</a>';
+                        $extracted_links[] = '<a href="' . esc_url((string)$url) . '" target="_blank" class="kopor-file-link"> ' . esc_html($name) . '</a>';
                     }
                 }
             } 
@@ -1189,7 +1190,7 @@ function kopor_format_field_value($value) {
                     ? (string)$file_data['file_name'] 
                     : basename($url);
                 
-                $extracted_links[] = '<a href="' . esc_url($url) . '" target="_blank" class="kopor-file-link">📄 ' . esc_html($name) . '</a>';
+                $extracted_links[] = '<a href="' . esc_url($url) . '" target="_blank" class="kopor-file-link"> ' . esc_html($name) . '</a>';
             }
         } 
         
@@ -1220,7 +1221,7 @@ function kopor_format_field_value($value) {
     
     // Check if the string itself happens to be a URL (sometimes Forminator saves single files as raw URLs)
     if (filter_var($cleaned, FILTER_VALIDATE_URL)) {
-         return '<a href="' . esc_url($cleaned) . '" target="_blank" class="kopor-file-link">📄 ' . esc_html(basename($cleaned)) . '</a>';
+         return '<a href="' . esc_url($cleaned) . '" target="_blank" class="kopor-file-link"> ' . esc_html(basename($cleaned)) . '</a>';
     }
     
     return nl2br(esc_html($cleaned));

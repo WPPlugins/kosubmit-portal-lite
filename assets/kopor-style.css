@@ -1,5 +1,5 @@
 /* ========================================
-   🎨 V12.1.10: kosubmit portal lite STYLESHEET
+    V12.1.10: kosubmit portal lite STYLESHEET
    ======================================== */
 
 /* --- Core Layout & Grid --- */
@@ -238,6 +238,7 @@
     line-height: 1.4 !important;
     margin-top: 10px;
     margin-right: 10px;
+    box-sizing: border-box !important; 
 }
 
 .kopor-btn:hover { 
@@ -503,6 +504,58 @@ textarea.kopor-input { resize: vertical; min-height: 80px; }
 
 .kopor-linked-table tbody tr:hover { background: var(--kopor-light-bg); }
 
+/* --- Admin Dashboard Users Tables (Staff & Clients) --- */
+.kopor-users-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--kopor-site-bg);
+    border: 1px solid var(--kopor-border-color);
+    border-radius: var(--kopor-radius-card, 8px);
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    font-size: 14px;
+}
+
+.kopor-users-table thead {
+    background: var(--kopor-light-bg);
+}
+
+.kopor-users-table th {
+    padding: 14px 16px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.9em;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    border-bottom: 2px solid var(--kopor-border-color);
+    color: inherit;
+    opacity: 0.8;
+}
+
+.kopor-users-table td {
+    padding: 14px 16px;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--kopor-border-color);
+    color: inherit;
+}
+
+.kopor-users-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.kopor-users-table tbody tr:hover {
+    background: var(--kopor-light-bg);
+}
+
+/* Ensure the pill-shaped submission count matches perfectly */
+.kopor-users-table td span[style*="background: #e7f3ff"] {
+    background: var(--kopor-status-new-bg) !important;
+    color: var(--kopor-status-new-text) !important;
+    border-radius: 20px !important;
+    padding: 4px 12px !important;
+    font-size: 12px;
+}
+
 /* File Links */
 .kopor-file-links { display: flex; flex-direction: column; gap: 8px; }
 .kopor-file-link {
@@ -598,7 +651,7 @@ textarea.kopor-input { resize: vertical; min-height: 80px; }
 
 .kopor-filter-form .kopor-btn {
     flex: 0 0 auto;
-    min-height: 40px;
+    height: 40px !important;
     margin: 0;
 }
 
@@ -767,7 +820,7 @@ textarea.kopor-input { resize: vertical; min-height: 80px; }
 .kopor-toast-error::before { content: '✕'; color: #ef4444; font-size: 16px; font-weight: 900; }
 
 .kopor-toast-info { border-left-color: #3b82f6; }
-.kopor-toast-info::before { content: 'ℹ'; color: #3b82f6; font-size: 18px; font-weight: 900; }
+.kopor-toast-info::before { content: ''; color: #3b82f6; font-size: 18px; font-weight: 900; }
 
 /* --- Full Page Messages --- */
 .kopor-login-message, .kopor-message-card {
@@ -929,4 +982,26 @@ textarea.kopor-input { resize: vertical; min-height: 80px; }
     .kopor-list-with-sidebar, .kopor-two-column-layout { display: block !important; }
     .kopor-detail-card, .kopor-submissions-list { page-break-inside: avoid; border: none; background: none; box-shadow: none; margin-bottom: 1em; }
     .kopor-print-view { padding: 0; }
+}
+
+/* Force perfect spacing between the Staff, Client, and General settings sections */
+.kopor-settings-section {
+    margin-top: 60px !important;
+    padding-top: 40px !important;
+    border-top: 1px solid var(--kopor-border-color);
+}
+
+/* Remove the margin and border from the very first section so it sits flush at the top */
+.kopor-settings-section:first-child {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+    border-top: none;
+}
+
+/* Strip Block Theme focus rings/outlines from tab buttons */
+.kopor-tab-button:focus,
+.kopor-tab-button:active,
+.kopor-tab-button.active {
+    outline: none !important;
+    box-shadow: none !important;
 }

@@ -3,7 +3,7 @@
 defined( 'ABSPATH' ) || die; 
 
 /**
- * V12.2.3: Renders the Client Dashboard with LIST VIEW showing their submissions (Lite Version).
+ * V13.0.0: Renders the Client Dashboard with LIST VIEW showing their submissions (Lite Version).
  * - FIXED: Removed arbitrary trialware limits. Full pagination restored.
  * - Updated with Compact Status Badges & 6-Column Grid Layout.
  */
@@ -28,70 +28,78 @@ function kopor_client_dashboard_view() {
     
     $current_user_email = $current_user->user_email;
     
-    // COMPLIANCE FIX: Implemented proper pagination logic instead of hard limit
     $per_page = 15; 
     // phpcs:ignore WordPress.Security.NonceVerification.Recommended
     $current_page = isset($_GET['kopor_paged']) ? max(1, intval(wp_unslash($_GET['kopor_paged']))) : 1;
     $offset = ($current_page - 1) * $per_page;
     
     $kopor_submission_id_meta_key = get_option('kopor_submission_id_meta', 'hidden-2');
-    
-    $main_form_id = get_option('kopor_main_form_id');
-
     $kopor_user_email_meta_key = get_option('kopor_user_email_meta', 'email-1');
 
-    // Update the base JOIN so we can check both the hidden field (m_user) and the email field (m_email)
-    $sql_base_join = "
-        FROM {$wpdb->prefix}frmt_form_entry e
-        LEFT JOIN {$wpdb->prefix}frmt_form_entry_meta m1 
-            ON e.entry_id = m1.entry_id AND m1.meta_key = %s
-        LEFT JOIN {$wpdb->prefix}frmt_form_entry_meta m2 
-            ON e.entry_id = m2.entry_id AND m2.meta_key = %s
-        LEFT JOIN {$wpdb->prefix}frmt_form_entry_meta m3 
-            ON e.entry_id = m3.entry_id AND m3.meta_key = %s
-        LEFT JOIN {$wpdb->prefix}frmt_form_entry_meta m_user 
-            ON e.entry_id = m_user.entry_id AND m_user.meta_key = %s
-        LEFT JOIN {$wpdb->prefix}frmt_form_entry_meta m_email 
-            ON e.entry_id = m_email.entry_id AND m_email.meta_key = %s
-        WHERE e.form_id = %d
-        AND e.entry_id NOT IN (
-            SELECT entry_id FROM {$wpdb->prefix}frmt_form_entry_meta 
-            WHERE meta_key = %s AND meta_value != '' AND meta_value IS NOT NULL
-        )
-    ";
+    $monitored_forms = kopor_get_monitored_form_ids();
+    $monitored_forms = array_map('intval', array_filter($monitored_forms));
+    
+    $entries = [];
+    $total_entries = 0;
 
-    // Now look for matches in either the hidden field OR the fallback email field
-    $where_clauses = [" AND (m_user.meta_value = %s OR m_user.meta_value = %s OR m_email.meta_value = %s)"];
-    
-    $base_params = [$kopor_client_meta_key, $kopor_assigned_meta_key, $kopor_status_meta_key, $kopor_user_id_meta_key, $kopor_user_email_meta_key, intval($main_form_id), $kopor_submission_id_meta_key];
-    $filter_params = [$current_user_email, $current_user->ID, $current_user_email]; 
+    if (!empty($monitored_forms)) {
+        
+        $form_placeholders = implode(',', array_fill(0, count($monitored_forms), '%d'));
+        
+        $sql_base_join = "
+            FROM {$wpdb->prefix}frmt_form_entry e
+            LEFT JOIN {$wpdb->prefix}frmt_form_entry_meta m1 
+                ON e.entry_id = m1.entry_id AND m1.meta_key = %s
+            LEFT JOIN {$wpdb->prefix}frmt_form_entry_meta m2 
+                ON e.entry_id = m2.entry_id AND m2.meta_key = %s
+            LEFT JOIN {$wpdb->prefix}frmt_form_entry_meta m3 
+                ON e.entry_id = m3.entry_id AND m3.meta_key = %s
+            LEFT JOIN {$wpdb->prefix}frmt_form_entry_meta m_user 
+                ON e.entry_id = m_user.entry_id AND m_user.meta_key = %s
+            LEFT JOIN {$wpdb->prefix}frmt_form_entry_meta m_email 
+                ON e.entry_id = m_email.entry_id AND m_email.meta_key = %s
+            WHERE e.form_id IN ($form_placeholders)
+            AND e.entry_id NOT IN (
+                SELECT entry_id FROM {$wpdb->prefix}frmt_form_entry_meta 
+                WHERE meta_key = %s AND meta_value != '' AND meta_value IS NOT NULL
+            )
+        ";
 
-    $all_params = array_merge($base_params, $filter_params);
-    $where_sql = implode('', $where_clauses);
-    
-    $sql_count = "SELECT COUNT(DISTINCT e.entry_id) " . $sql_base_join . $where_sql;
-    // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-    $total_entries = $wpdb->get_var($wpdb->prepare($sql_count, $all_params));
-    
-    // COMPLIANCE FIX: Apply offset and limit
-    $limit_clause = " LIMIT " . intval($per_page) . " OFFSET " . intval($offset);
-    $main_params = $all_params;
-    
-    $sql_select = "
-        SELECT 
-            e.entry_id, 
-            e.form_id, 
-            e.date_created, 
-            m1.meta_value AS client_name,
-            m2.meta_value AS assigned_staff,
-            m3.meta_value AS submission_status
-        " . $sql_base_join . $where_sql . "
-        GROUP BY e.entry_id
-        ORDER BY e.date_created DESC
-        " . $limit_clause;
-    
-    // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-    $entries = $wpdb->get_results($wpdb->prepare($sql_select, $main_params));
+        $where_clauses = [" AND (m_user.meta_value = %s OR m_user.meta_value = %s OR m_email.meta_value = %s)"];
+        
+        $base_params = array_merge(
+            [$kopor_client_meta_key, $kopor_assigned_meta_key, $kopor_status_meta_key, $kopor_user_id_meta_key, $kopor_user_email_meta_key],
+            $monitored_forms,
+            [$kopor_submission_id_meta_key]
+        );
+        $filter_params = [$current_user_email, $current_user->ID, $current_user_email]; 
+
+        $all_params = array_merge($base_params, $filter_params);
+        $where_sql = implode('', $where_clauses);
+        
+        $sql_count = "SELECT COUNT(DISTINCT e.entry_id) " . $sql_base_join . $where_sql;
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        $total_entries = $wpdb->get_var($wpdb->prepare($sql_count, $all_params));
+        
+        $limit_clause = " LIMIT " . intval($per_page) . " OFFSET " . intval($offset);
+        $main_params = $all_params;
+        
+        $sql_select = "
+            SELECT 
+                e.entry_id, 
+                e.form_id, 
+                e.date_created, 
+                m1.meta_value AS client_name,
+                m2.meta_value AS assigned_staff,
+                m3.meta_value AS submission_status
+            " . $sql_base_join . $where_sql . "
+            GROUP BY e.entry_id
+            ORDER BY e.date_created DESC
+            " . $limit_clause;
+        
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        $entries = $wpdb->get_results($wpdb->prepare($sql_select, $main_params));
+    }
     
     if (current_user_can('manage_options') && defined('WP_DEBUG') && WP_DEBUG) {
         echo '<div style="background: #fff3cd; padding: 10px; margin: 10px 0; border-radius: 4px;">';
@@ -136,7 +144,6 @@ function kopor_client_dashboard_view() {
         
         echo '<div class="kopor-submissions-list">';
         
-        // 6-Column Header
         echo '<div class="kopor-list-header">';
         echo '<div class="kopor-list-cell">' . esc_html__('Entry ID', 'kosubmit-portal-lite') . '</div>';
         echo '<div class="kopor-list-cell">' . esc_html__('Form', 'kosubmit-portal-lite') . '</div>';
@@ -166,7 +173,6 @@ function kopor_client_dashboard_view() {
             $status_label = $all_statuses[$current_status] ?? esc_html__('Unknown Status', 'kosubmit-portal-lite');
             $status_class = esc_attr($current_status);
 
-            // EXTRACT THE PERCENTAGE FOR THE COMPACT BADGE
             preg_match('/\(([\d]+%)\)/', $status_label, $matches);
             $compact_status = !empty($matches[1]) ? $matches[1] : $status_label;
 
@@ -177,32 +183,26 @@ function kopor_client_dashboard_view() {
             
             echo '<div class="kopor-list-row">';
             
-            // 1. ID
             echo '<div class="kopor-list-cell kopor-list-cell-id" data-label="' . esc_attr__('Entry ID:', 'kosubmit-portal-lite') . '">';
             echo '#' . esc_html($entry->entry_id);
             echo '</div>';
             
-            // 2. Form Name
             echo '<div class="kopor-list-cell kopor-list-cell-form" data-label="' . esc_attr__('Form:', 'kosubmit-portal-lite') . '">';
             echo '<strong>' . esc_html($form_name) . '</strong>';
             echo '</div>';
 
-            // 3. Staff (Separated out)
             echo '<div class="kopor-list-cell kopor-list-cell-staff" data-label="' . esc_attr__('Staff:', 'kosubmit-portal-lite') . '" style="font-size: 0.9em; opacity: 0.8;">';
             echo esc_html($assigned_staff);
             echo '</div>';
             
-            // 4. Date
             echo '<div class="kopor-list-cell kopor-list-cell-date" data-label="' . esc_attr__('Date:', 'kosubmit-portal-lite') . '">';
             echo esc_html(date_i18n(get_option('date_format'), strtotime($entry->date_created)));
             echo '</div>';
             
-            // 5. Status (Compact Pill)
             echo '<div class="kopor-list-cell kopor-list-cell-status" data-label="' . esc_attr__('Status:', 'kosubmit-portal-lite') . '">';
             echo '<span class="kopor-status-badge kopor-badge-compact kopor-status-' . esc_attr($status_class) . '" title="' . esc_attr($status_label) . '">' . esc_html($compact_status) . '</span>';
             echo '</div>';
             
-            // 6. Action
             echo '<div class="kopor-list-cell kopor-list-cell-action" data-label="">';
             echo '<a href="' . esc_url($detail_url) . '" class="kopor-btn kopor-btn-primary">' . esc_html__('View Details', 'kosubmit-portal-lite') . '</a>';
             echo '</div>';
@@ -214,7 +214,6 @@ function kopor_client_dashboard_view() {
 
         echo '</div>'; 
 
-        // Render pagination links
         $total_pages = ceil($total_entries / $per_page);
         if (function_exists('kopor_render_pagination_links')) {
             echo wp_kses_post(kopor_render_pagination_links($total_pages, $current_page, []));

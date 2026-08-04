@@ -2,8 +2,8 @@
 Contributors: kreativekabbage
 Tags: client portal, portal, submission portal
 Requires at least: 6.8
-Tested up to:  7.0.2
-Stable tag: 12.2.3
+Tested up to: 7.0.2
+Stable tag: 13.0.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -29,6 +29,7 @@ If you use Forminator for applications, orders, or intake forms, you likely stru
 
 **Pro Features (Available at kreativekabbage.com):**
 
+* **Multi-Form Workflows:** Track unlimited intake forms simultaneously with isolated data mappings and document pipelines.
 * **QuickBooks Online Integration:** Automatically generate Customers and Invoices from form submissions.
 * **Custom Email HTML & Branding:** Edit notification templates, inject your logo, and use dynamic variables in subject lines.
 * **Client Data Export:** One-click CSV exporting for your entire client list.
@@ -64,6 +65,13 @@ kreativekabbage kosubmit portal lite displays live, real-time data. You **must**
 3. Client Portal Submission History
 
 == Changelog ==
+
+= 13.0.0 =
+* Major Update: Rebuilt the core query engine to support Multi-Form Workflows (Pro feature).
+* Compliance: Complete code audit to meet strict WordPress.org repository standards.
+* Security: Improved nonce verification, input sanitization, and output escaping across all files.
+* UX/UI: Refined Javascript and CSS enqueuing to prevent conflicts and improve load times.
+* Fix: Resolved pagination issues and undefined variable warnings on dashboard views.
 
 = 12.2.3 =
 * Feature: Added "Auto-Claim" logic to seamlessly link previous guest submissions to client dashboards upon account registration.

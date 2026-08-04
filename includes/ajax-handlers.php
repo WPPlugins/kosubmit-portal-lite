@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - AJAX Handlers
- * Version: 12.2.3 (Compliant)
+ * Version: 13.0.0 (Compliant)
  * Handles all frontend and backend AJAX requests for the Lite version.
  */
 
@@ -85,8 +85,9 @@ if (!function_exists('kopor_update_submission_status_handler')) {
                 wp_send_json_error(esc_html__('Invalid status.', 'kosubmit-portal-lite'));
             }
 
-            $default_key = defined('KOPOR_STATUS_META') ? KOPOR_STATUS_META : 'submission_status';
-            $kopor_status_meta_key = get_option('kopor_submission_status_meta', $default_key);
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            $form_id = $wpdb->get_var($wpdb->prepare("SELECT form_id FROM {$wpdb->prefix}frmt_form_entry WHERE entry_id = %d", $entry_id));
+            $kopor_status_meta_key = kopor_get_form_meta_key($form_id, 'kopor_submission_status_meta');
 
             global $wpdb;
 
@@ -147,7 +148,9 @@ if (!function_exists('kopor_ajax_assign_staff_handler')) {
             if (!$entry_id) wp_send_json_error(esc_html__('Missing entry ID.', 'kosubmit-portal-lite'));
             if ($staff_login !== '' && !username_exists($staff_login)) wp_send_json_error(esc_html__('Invalid staff user.', 'kosubmit-portal-lite'));
 
-            $kopor_assigned_meta_key = get_option('kopor_assigned_staff_meta', 'assigned_staff');
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            $form_id = $wpdb->get_var($wpdb->prepare("SELECT form_id FROM {$wpdb->prefix}frmt_form_entry WHERE entry_id = %d", $entry_id));
+            $kopor_assigned_meta_key = kopor_get_form_meta_key($form_id, 'kopor_assigned_staff_meta');
             global $wpdb;
             
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching

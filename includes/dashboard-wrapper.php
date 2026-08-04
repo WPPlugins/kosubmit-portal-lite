@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - Dashboard Wrapper
- * Version: 12.2.3 (Compliant)
+ * Version: 13.0.0 (Compliant)
  * Determines which dashboard view to load based on the logged-in user's role.
  */
 
@@ -21,14 +21,14 @@ require_once KOPOR_PATH . 'includes/dashboards/client.php';
  */
 function kopor_load_dashboard_wrapper() {
 
-    // 🛑 CRITICAL CACHE PREVENTION: Tell caching plugins and browsers to ignore this page
+    //  CRITICAL CACHE PREVENTION: Tell caching plugins and browsers to ignore this page
     if (!defined('DONOTCACHEPAGE')) {
         // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound
         define('DONOTCACHEPAGE', true);
     }
     nocache_headers();
     
-    // 🛑 CRITICAL CHECK: Forminator Dependency
+    //  CRITICAL CHECK: Forminator Dependency
     if (!function_exists('kopor_is_forminator_active') || !kopor_is_forminator_active()) {
         $admin_email = get_option('admin_email');
         
