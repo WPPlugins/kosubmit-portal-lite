@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - Activation Handler
- * Version: 13.0.0
+ * Version: 13.0.1
  * Handles plugin activation, dependency checks (Forminator required)
  * Automatically creates necessary User Roles (Client, Staff, Portal Admin)
  */

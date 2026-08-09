@@ -2,7 +2,7 @@
 /**
  * kosubmit portal lite - Notification Templates
  * Email templates for all notification types
- * Version: 13.0.0 (Compliant)
+ * Version: 13.0.1 (Compliant)
  */
 
 // Exit if accessed directly

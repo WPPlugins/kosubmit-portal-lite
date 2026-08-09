@@ -2,10 +2,10 @@
 /**
  * Plugin Name:       kosubmit portal lite
  * Description:       Role-aware client portal with form entry dashboards, workflow tracking, and staff assignment.
- * Version:           13.0.0
+ * Version:           13.0.1
  * Author:            kreativekabbage
  * Requires at least: 6.8
- * Tested up to:      7.0.2
+ * Tested up to:      7.0.3
  * License:           GPLv2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       kosubmit-portal-lite
@@ -15,7 +15,7 @@
 defined( 'ABSPATH' ) || die;
 
 if ( ! defined( 'KOPOR_VERSION' ) ) {
-    define('KOPOR_VERSION', '13.0.0'); 
+    define('KOPOR_VERSION', '13.0.1'); 
 }
 
 // Define constants

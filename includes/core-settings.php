@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - Core Settings
- * Version: 13.0.0 (Compliant)
+ * Version: 13.0.1 (Compliant)
  * Manages URLs, Page IDs, User Roles, and General Settings.
  */
 
@@ -235,9 +235,15 @@ function kopor_render_role_section_description() {
         'kopor_reset_roles_action'
     );
 
+    // DYNAMIC PLUGIN NAME
+    $is_pro = apply_filters('kopor_is_pro_active', false);
+    $plugin_name = $is_pro ? 'kosubmit portal pro' : 'kosubmit portal lite';
+
     echo '<div class="notice notice-info inline" style="margin: 10px 0; padding: 15px; border-left-color: #0073aa;">';
     echo '<p><strong>' . esc_html__('Default Roles (Auto-Created)', 'kosubmit-portal-lite') . '</strong></p>';
-    echo '<p>' . esc_html__('kosubmit portal lite automatically creates and uses these roles. You usually do NOT need to change these settings unless you are integrating with custom roles from another system.', 'kosubmit-portal-lite') . '</p>';
+    
+    // OUTPUT DYNAMIC NAME
+    echo '<p>' . sprintf(esc_html__('%s automatically creates and uses these roles. You usually do NOT need to change these settings unless you are integrating with custom roles from another system. If you want to change these, make sure you use the "slug" and not the display name in the fields below.', 'kosubmit-portal-lite'), esc_html($plugin_name)) . '</p>';
     
     // NEW COMPLIANT ROLE ASSIGNMENT INSTRUCTION
     echo '<div style="background: #fff; border: 1px solid #ccd0d4; padding: 15px; margin-top: 15px; border-radius: 4px;">';
@@ -260,20 +266,20 @@ function kopor_render_role_section_description() {
 
 function kopor_render_role_admin_field() {
     $value = get_option('kopor_role_admin', 'kopor_portal_admin');
-    echo '<input type="text" name="kopor_role_admin" value="' . esc_attr($value) . '" class="regular-text">';
-    echo '<p class="description">' . esc_html__('The user role slug that grants Admin dashboard access.', 'kosubmit-portal-lite') . '</p>';
+    echo '<input type="text" name="kopor_role_admin" value="' . esc_attr($value) . '" class="regular-text" style="background-color: #f8f9fa; font-family: monospace;">';
+    echo '<p class="description">' . esc_html__('The system "slug" for the Admin role. This is the internal database identifier (e.g., kopor_portal_admin), not the display name. Default display name is Portal Admin', 'kosubmit-portal-lite') . '</p>';
 }
 
 function kopor_render_role_staff_field() {
     $value = get_option('kopor_role_staff', 'kopor_staff');
-    echo '<input type="text" name="kopor_role_staff" value="' . esc_attr($value) . '" class="regular-text">';
-    echo '<p class="description">' . esc_html__('The user role slug for Staff dashboard access.', 'kosubmit-portal-lite') . '</p>';
+    echo '<input type="text" name="kopor_role_staff" value="' . esc_attr($value) . '" class="regular-text" style="background-color: #f8f9fa; font-family: monospace;">';
+    echo '<p class="description">' . esc_html__('The system "slug" for the Staff role. This is the internal database identifier (e.g., kopor_staff), not the display name. Default display name is Portal Staff', 'kosubmit-portal-lite') . '</p>';
 }
 
 function kopor_render_role_client_field() {
     $value = get_option('kopor_role_client', 'kopor_client');
-    echo '<input type="text" name="kopor_role_client" value="' . esc_attr($value) . '" class="regular-text">';
-    echo '<p class="description">' . esc_html__('The user role slug for Client dashboard access.', 'kosubmit-portal-lite') . '</p>';
+    echo '<input type="text" name="kopor_role_client" value="' . esc_attr($value) . '" class="regular-text" style="background-color: #f8f9fa; font-family: monospace;">';
+    echo '<p class="description">' . esc_html__('The system "slug" for the Client role. This is the internal database identifier (e.g., kopor_client), not the display name. Default display name is Portal Client', 'kosubmit-portal-lite') . '</p>';
 }
 
 function kopor_render_profile_btn_label() {
