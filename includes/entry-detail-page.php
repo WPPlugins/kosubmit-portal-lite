@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - Entry Detail Page
- * Version: 13.0.1 (Compliant)
+ * Version: 13.0.2 (Compliant)
  * Renders the detail view for a specific form submission.
  */
 
@@ -894,6 +894,23 @@ function kopor_render_entry_detail_page($entry_id) {
             <?php endif; ?>
                 
                 <?php if ($is_admin || $is_staff): ?>
+                
+                <!-- Add Document Request Sidebar Card -->
+                <div class="kopor-sidebar-card">
+                    <h3><?php esc_html_e('Request Documents', 'kosubmit-portal-lite'); ?></h3>
+                    <?php if (!$auth_configured || empty($client_docs_form_id)): ?>
+                        <div style="background: #fff3cd; border-left: 4px solid #856404; padding: 12px; border-radius: 4px; font-size: 13px; color: #856404; margin-bottom: 10px;">
+                            <strong><?php esc_html_e('Setup Required', 'kosubmit-portal-lite'); ?></strong><br>
+                            <?php esc_html_e('Client upload form or authentication URLs are not configured. To enable document requests, please contact your site administrator.', 'kosubmit-portal-lite'); ?>
+                        </div>
+                    <?php else: ?>
+                        <form class="kopor-doc-request-form" data-entry-id="<?php echo esc_attr($entry_id); ?>">
+                            <textarea class="kopor-input" name="kopor_doc_request_text" rows="4" placeholder="<?php esc_attr_e('Type your request to the client here...', 'kosubmit-portal-lite'); ?>" required></textarea>
+                            <button type="button" class="kopor-btn kopor-btn-primary kopor-add-doc-request-btn" data-entry-id="<?php echo esc_attr($entry_id); ?>" data-nonce="<?php echo esc_attr(wp_create_nonce('kopor_v5_nonce_action')); ?>"><?php esc_html_e('Send Request', 'kosubmit-portal-lite'); ?></button>
+                        </form>
+                    <?php endif; ?>
+                </div>
+
                 <div class="kopor-sidebar-card">
                     <h3><?php esc_html_e('Add Staff Note', 'kosubmit-portal-lite'); ?></h3>
                     <form class="kopor-notes-form" data-entry-id="<?php echo esc_attr($entry_id); ?>">

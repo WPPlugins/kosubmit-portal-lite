@@ -3,7 +3,7 @@
 defined( 'ABSPATH' ) || die; 
 
 /**
- * V13.0.1: Renders the Client Dashboard with LIST VIEW showing their submissions (Lite Version).
+ * V13.0.2: Renders the Client Dashboard with LIST VIEW showing their submissions (Lite Version).
  * - FIXED: Removed arbitrary trialware limits. Full pagination restored.
  * - Updated with Compact Status Badges & 6-Column Grid Layout.
  */

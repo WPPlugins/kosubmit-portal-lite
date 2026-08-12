@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - Integrations Page Controller
- * Version: 13.0.1 (Compliant)
+ * Version: 13.0.2 (Compliant)
  * Handles the tabbed Integrations page with modular integration files
  */
 

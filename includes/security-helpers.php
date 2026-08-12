@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - Security Helper Library
- * Version: 13.0.1 (Compliant)
+ * Version: 13.0.2 (Compliant)
  * Centralized security functions for consistent protection across the plugin
  */
 

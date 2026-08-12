@@ -3,7 +3,7 @@ Contributors: kreativekabbage
 Tags: client portal, portal, submission portal
 Requires at least: 6.8
 Tested up to: 7.0.3
-Stable tag: 13.0.1
+Stable tag: 13.0.2
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -65,6 +65,9 @@ kreativekabbage kosubmit portal lite displays live, real-time data. You **must**
 3. Client Portal Submission History
 
 == Changelog ==
+
+= 13.0.2 =
+* Added smart document request cards to detail view. 
 
 = 13.0.1 =
 * Minor improvements.
