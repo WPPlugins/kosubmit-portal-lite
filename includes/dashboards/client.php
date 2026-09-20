@@ -169,7 +169,7 @@ function kopor_client_dashboard_view() {
             $form_name = $form_obj && isset($form_obj->settings['formName']) ? $form_obj->settings['formName'] : 'Form #' . $entry->form_id;
             $assigned_staff = $entry->assigned_staff ?: esc_html__('Unassigned', 'kosubmit-portal-lite');
             
-            $current_status = $entry->submission_status ?: 'new_application';
+            $$current_status = $entry->submission_status ?: kopor_get_default_submission_status($entry->form_id);
             $status_label = $all_statuses[$current_status] ?? esc_html__('Unknown Status', 'kosubmit-portal-lite');
             $status_class = esc_attr($current_status);
 
@@ -178,7 +178,8 @@ function kopor_client_dashboard_view() {
 
             $detail_url = add_query_arg([
                 'entry_id' => $entry->entry_id, 
-                'kopor_entry_nonce' => wp_create_nonce('kopor_view_entry_' . $entry->entry_id)
+                'kopor_entry_nonce' => wp_create_nonce('kopor_view_entry_' . $entry->entry_id),
+                'cb' => time()
             ], get_permalink());
             
             echo '<div class="kopor-list-row">';
@@ -200,7 +201,7 @@ function kopor_client_dashboard_view() {
             echo '</div>';
             
             echo '<div class="kopor-list-cell kopor-list-cell-status" data-label="' . esc_attr__('Status:', 'kosubmit-portal-lite') . '">';
-            echo '<span class="kopor-status-badge kopor-badge-compact kopor-status-' . esc_attr($status_class) . '" title="' . esc_attr($status_label) . '">' . esc_html($compact_status) . '</span>';
+            echo kopor_render_status_badge($entry->submission_status ?: kopor_get_default_submission_status($entry->form_id), $entry->form_id, true);
             echo '</div>';
             
             echo '<div class="kopor-list-cell kopor-list-cell-action" data-label="">';

@@ -64,3 +64,144 @@
     border-radius: 6px;
     border: 1px solid var(--kopor-border-color);
 }
+
+@media screen and (max-width: 768px) {
+
+    .kopor-filter-form label {
+    font-size: 11px !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.5px !important;
+        opacity: 0.7 !important;
+        display: block !important;
+        margin-bottom: 2px !important;
+        margin-top: 10px !important;
+    }
+    .kopor-filter-form .kopor-input {
+        font-size: 14px !important;
+        padding: 8px 10px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        height: auto !important;
+    }
+    .kopor-filter-form .kopor-btn {
+        width: 100% !important;
+        margin-top: 15px !important;
+        padding: 12px !important;
+    }
+
+    /* 2. Fix the Settings Tab Squishing */
+    .kopor-setting-item {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 15px !important;
+    }
+    .kopor-setting-control {
+        width: 100% !important;
+        flex-direction: row !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+    }
+    
+    /* 3. Make the Staff Users Table Swipable */
+    .kopor-staff-users-table-wrapper {
+        display: block !important;
+        width: 100% !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        border: 1px solid #eeeeee !important;
+        border-radius: 6px !important;
+    }
+    table.kopor-staff-table {
+        min-width: 650px !important; /* Forces it to scroll instead of squish */
+        border: none !important;
+    }
+}
+
+/* ==========================================================================
+   DASHBOARD MOBILE OVERRIDES & COLLAPSIBLE FILTERS
+   ========================================================================== */
+@media screen and (max-width: 768px) {
+    
+    /* 1. Make the Filter Form Compact */
+    .kopor-filter-form {
+        background: #f8f9fa !important;
+        padding: 15px !important;
+        border-radius: 8px !important;
+        margin-bottom: 20px !important;
+        border: 1px solid #eeeeee !important;
+        display: none; /* Hide by default on mobile */
+    }
+    .kopor-filter-form label {
+        font-size: 11px !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.5px !important;
+        opacity: 0.7 !important;
+        display: block !important;
+        margin-bottom: 2px !important;
+        margin-top: 10px !important;
+    }
+    .kopor-filter-form .kopor-input {
+        font-size: 14px !important;
+        padding: 8px 10px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        height: auto !important;
+    }
+    .kopor-filter-form .kopor-btn {
+        width: 100% !important;
+        margin-top: 15px !important;
+        padding: 12px !important;
+    }
+
+    /* Mobile Filter Toggle Button */
+    .kopor-mobile-filter-toggle {
+        display: block !important;
+        width: 100%;
+        background-color: var(--kopor-primary-accent, #333);
+        color: #fff;
+        text-align: center;
+        padding: 10px;
+        border-radius: 4px;
+        font-weight: 600;
+        margin-bottom: 15px;
+        cursor: pointer;
+        border: none;
+    }
+
+    /* 2. Fix the Settings Tab Squishing */
+    .kopor-setting-item {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 15px !important;
+    }
+    .kopor-setting-control {
+        width: 100% !important;
+        flex-direction: row !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+    }
+    
+    /* 3. Make the Staff Users Table Swipable */
+    .kopor-staff-users-table-wrapper {
+        display: block !important;
+        width: 100% !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        border: 1px solid #eeeeee !important;
+        border-radius: 6px !important;
+    }
+    table.kopor-staff-table {
+        min-width: 650px !important; 
+        border: none !important;
+    }
+}
+
+/* Hide toggle on desktop */
+@media screen and (min-width: 769px) {
+    .kopor-mobile-filter-toggle {
+        display: none !important;
+    }
+    .kopor-filter-form {
+        display: flex !important; /* Restore desktop flex layout */
+    }
+}

@@ -1,7 +1,7 @@
 <?php
 /**
  * Request Integrations Tab
- * Version: 13.0.2 (Compliant)
+ * Version: 13.1.0 (Compliant)
  * Displays contact information and upsells premium integrations like QBO.
  */
 

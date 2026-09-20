@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - Dashboard Wrapper
- * Version: 13.0.2 (Compliant)
+ * Version: 13.1.0 (Compliant)
  * Determines which dashboard view to load based on the logged-in user's role.
  */
 
@@ -32,9 +32,9 @@ function kopor_load_dashboard_wrapper() {
     if (!function_exists('kopor_is_forminator_active') || !kopor_is_forminator_active()) {
         $admin_email = get_option('admin_email');
         
-        return '<div class="kopor-portal-unavailable" style="padding: 40px; text-align: center; background: #fff; border: 1px solid #e5e5e5; border-radius: 8px; margin: 30px 0; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">' .
-            '<h3 style="margin-top: 0; color: #333; font-size: 20px;">' . esc_html__('Portal Unavailable', 'kosubmit-portal-lite') . '</h3>' .
-            '<p style="font-size: 16px; color: #555; margin-bottom: 20px;">' . 
+        return '<div class="kopor-message-card kopor-portal-unavailable">' .
+            '<h3 style="margin-top: 0; color: var(--kopor-text-color, inherit); font-size: 20px;">' . esc_html__('Portal Unavailable', 'kosubmit-portal-lite') . '</h3>' .
+            '<p style="font-size: 16px; opacity: 0.8; margin-bottom: 20px;">' . 
             esc_html__('The portal is not available right now.', 'kosubmit-portal-lite') . 
             '</p>' .
             '<p style="color: #666; font-size: 14px;">' . 
@@ -56,25 +56,14 @@ function kopor_load_dashboard_wrapper() {
         
         ob_start();
         ?>
-        <div class="kopor-login-wrapper" style="text-align: center; padding: 50px 20px;">
-            <div class="kopor-login-card" style="max-width: 400px; margin: 0 auto; background: #fff; padding: 40px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-top: 4px solid var(--kopor-primary-accent, #c7ae6a);">
-                <h2 style="margin-top: 0; margin-bottom: 20px; color: #333;"><?php esc_html_e('Access Required', 'kosubmit-portal-lite'); ?></h2>
-                <p style="margin-bottom: 30px; color: #666; font-size: 16px;"><?php esc_html_e('Please log in to view the portal.', 'kosubmit-portal-lite'); ?></p>
+        <div class="kopor-login-wrapper">
+            <div class="kopor-message-card kopor-login-card" style="border-top: 4px solid var(--kopor-primary-accent);">
+                <p style="margin-bottom: 30px; opacity: 0.8; font-size: 16px;"><?php esc_html_e('Please log in to view the portal.', 'kosubmit-portal-lite'); ?></p>
                 
                 <div class="kopor-login-actions" style="display: flex; flex-direction: column; gap: 15px; align-items: center;">
                     
                     <?php if (!empty($login_url)) : ?>
-                        <a href="<?php echo esc_url($login_url); ?>" class="kopor-btn kopor-btn-primary kopor-login-btn" style="
-                            background-color: var(--kopor-primary-accent, #c7ae6a); 
-                            border-color: var(--kopor-primary-accent, #c7ae6a); 
-                            padding: 10px 25px; 
-                            height: auto; 
-                            font-size: 16px;
-                            text-decoration: none;
-                            display: inline-block;
-                            width: 100%;
-                            box-sizing: border-box;
-                        ">
+                        <a href="<?php echo esc_url($login_url); ?>" class="kopor-btn kopor-btn-primary kopor-login-btn">
                             <?php esc_html_e('Log In', 'kosubmit-portal-lite'); ?>
                         </a>
                     <?php else : ?>
@@ -84,15 +73,7 @@ function kopor_load_dashboard_wrapper() {
                     <?php endif; ?>
                     
                     <?php if (!empty($signup_url)) : ?>
-                        <a href="<?php echo esc_url($signup_url); ?>" class="kopor-btn kopor-btn-secondary" style="
-                            padding: 10px 25px; 
-                            height: auto; 
-                            font-size: 16px;
-                            text-decoration: none;
-                            display: inline-block;
-                            width: 100%;
-                            box-sizing: border-box;
-                        ">
+                        <a href="<?php echo esc_url($signup_url); ?>" class="kopor-btn kopor-btn-secondary" >
                             <?php esc_html_e('Sign Up', 'kosubmit-portal-lite'); ?>
                         </a>
                     <?php else : ?>

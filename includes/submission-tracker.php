@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - Submission Tracker
- * Version: 13.0.2 (Compliant)
+ * Version: 13.1.0 (Compliant)
  * Core logic for tracking statuses, notes, document requests, and file linkage.
  */
 
@@ -12,20 +12,57 @@ if ( ! defined( 'KOPOR_STATUS_META' ) ) {
     define('KOPOR_STATUS_META', 'submission_status'); 
 }
 
-function kopor_get_submission_statuses() {
-    return [
-        'new_application'             => esc_html__('New Application - Pending Invoice (0%)', 'kosubmit-portal-lite'),
-        'invoice_issued'              => esc_html__('Invoice Issued - Pending Payment (10%)', 'kosubmit-portal-lite'),
-        'payment_received'            => esc_html__('Payment Received - Processing (25%)', 'kosubmit-portal-lite'),
-        'in_process'                  => esc_html__('Documents In Process (50%)', 'kosubmit-portal-lite'),
-        'awaiting_client_docs'        => esc_html__('Awaiting Client Documents (60%)', 'kosubmit-portal-lite'),
-        'docs_under_review'           => esc_html__('Documents Under Review (70%)', 'kosubmit-portal-lite'),
-        'awaiting_client_review'      => esc_html__('Awaiting Client Review/Sign (80%)', 'kosubmit-portal-lite'),
-        'final_review'                => esc_html__('Final Internal Review (90%)', 'kosubmit-portal-lite'),
-        'complete'                    => esc_html__('Complete (100%)', 'kosubmit-portal-lite'),
-        'on_hold'                     => esc_html__('On Hold', 'kosubmit-portal-lite'),
-        'cancelled'                   => esc_html__('Cancelled', 'kosubmit-portal-lite')
-    ];
+function kopor_get_submission_statuses($form_id = null) {
+    // Allow Pro to override statuses based on specific form_id
+    $pro_statuses = apply_filters('kopor_get_custom_statuses', false, $form_id);
+    if ($pro_statuses !== false && is_array($pro_statuses)) {
+        return $pro_statuses;
+    }
+
+    $saved_json = get_option('kopor_custom_statuses_json', '');
+    $statuses = json_decode($saved_json, true);
+    
+    $status_map = [];
+    if (is_array($statuses) && !empty($statuses)) {
+        foreach ($statuses as $status) {
+            if (!empty($status['slug']) && !empty($status['label'])) {
+                $status_map[$status['slug']] = $status['label'];
+            }
+        }
+    }
+    
+    // Fallback if the user somehow deleted all statuses
+    if (empty($status_map)) {
+        $status_map = [
+            'new' => esc_html__('New', 'kosubmit-portal-lite'),
+            'in_process'      => esc_html__('In Process', 'kosubmit-portal-lite'),
+            'complete'        => esc_html__('Complete', 'kosubmit-portal-lite')
+        ];
+    }
+    
+    return $status_map;
+}
+
+function kopor_get_default_submission_status($form_id = null) {
+    // Allow Pro to override default status based on specific form_id
+    $pro_default = apply_filters('kopor_get_default_status', false, $form_id);
+    if ($pro_default !== false) {
+        return $pro_default;
+    }
+
+    $saved_json = get_option('kopor_custom_statuses_json', '');
+    $statuses = json_decode($saved_json, true);
+    
+    if (is_array($statuses) && !empty($statuses)) {
+        foreach ($statuses as $status) {
+            if (!empty($status['is_default'])) {
+                return $status['slug'];
+            }
+        }
+        // If none marked as default, return the very first one
+        return $statuses[0]['slug'];
+    }
+    return 'new';
 }
 
 function kopor_get_entry_status($entry_id) {
@@ -50,7 +87,7 @@ function kopor_get_entry_status($entry_id) {
         $status_key
     ) );
     
-    return !empty($status_meta) ? sanitize_text_field($status_meta) : 'new_application';
+    return !empty($status_meta) ? sanitize_text_field($status_meta) : kopor_get_default_submission_status($form_id);
 }
 
 function kopor_update_entry_status($entry_id, $new_status) {
@@ -297,31 +334,49 @@ function kopor_get_document_requests($entry_id, $force_refresh = false) {
     return $requests_array;
 }
 
-add_action('forminator_custom_form_submit_before_set_fields', 'kopor_auto_update_status_on_client_upload', 10, 3);
+function kopor_render_status_badge($status_slug, $form_id = null, $compact = false) {
+    $statuses = kopor_get_submission_statuses($form_id);
+    $label = isset($statuses[$status_slug]) ? $statuses[$status_slug] : esc_html__('Unknown', 'kosubmit-portal-lite');
+    
+    $display_label = $label;
+    if ($compact) {
+        // Automatically extract percentage like "(50%)" if present
+        preg_match('/\(([\d]+%)\)/', $label, $matches);
+        $display_label = !empty($matches[1]) ? $matches[1] : $label;
+    }
+    
+    // Allow Pro to inject inline CSS variables (--badge-bg, --badge-color)
+    $custom_style = apply_filters('kopor_status_badge_style', '', $status_slug, $form_id);
+    
+    $compact_class = $compact ? ' kopor-badge-compact' : '';
+    
+    return sprintf(
+        '<span class="kopor-status-badge%s kopor-status-%s" %s title="%s">%s</span>',
+        $compact_class,
+        esc_attr($status_slug),
+        $custom_style,
+        esc_attr($label),
+        esc_html($display_label)
+    );
+}
 
-function kopor_auto_update_status_on_client_upload($entry, $form_id, $field_data_array) {
-    $client_docs_form_id = get_option('kopor_upload_client_docs_form_id');
+function kopor_get_all_active_statuses() {
+    $monitored_forms = kopor_get_monitored_form_ids();
+    $monitored_forms = array_map('intval', array_filter($monitored_forms));
     
-    if (intval($form_id) !== intval($client_docs_form_id)) {
-        return;
+    if (empty($monitored_forms)) {
+        return kopor_get_submission_statuses();
     }
-    
-    $kopor_submission_id_meta_key = get_option('kopor_submission_id_meta', 'hidden-2');
-    $parent_entry_id = null;
-    
-    foreach ($field_data_array as $field) {
-        if (isset($field['name']) && $field['name'] === $kopor_submission_id_meta_key) {
-            $parent_entry_id = intval($field['value']);
-            break;
+
+    $merged_statuses = [];
+    foreach ($monitored_forms as $form_id) {
+        $form_statuses = kopor_get_submission_statuses($form_id);
+        foreach ($form_statuses as $slug => $label) {
+            // Merge uniquely so we don't get duplicate dropdown options
+            if (!isset($merged_statuses[$slug])) {
+                $merged_statuses[$slug] = $label;
+            }
         }
     }
-    
-    if ($parent_entry_id) {
-        kopor_update_entry_status($parent_entry_id, 'docs_under_review');
-        
-        if (defined('WP_DEBUG') && WP_DEBUG) {
-            // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-            error_log('KP: Client uploaded docs for entry #' . $parent_entry_id . ' - Status updated to docs_under_review');
-        }
-    }
+    return $merged_statuses;
 }

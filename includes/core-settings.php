@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - Core Settings
- * Version: 13.0.2 (Compliant)
+ * Version: 13.1.0 (Compliant)
  * Manages URLs, Page IDs, User Roles, and General Settings.
  */
 
@@ -86,6 +86,17 @@ function kopor_handle_role_reset() {
     }
 }
 
+add_action('init', 'kopor_apply_admin_bar_setting');
+function kopor_apply_admin_bar_setting() {
+    if (get_option('kopor_disable_admin_bar', 0)) {
+        add_filter('show_admin_bar', function($show) {
+            // Check if the current user has the WordPress 'administrator' role
+            $user = wp_get_current_user();
+            return in_array('administrator', (array) $user->roles); 
+        });
+    }
+}
+
 add_action('admin_init', function() {
     
     register_setting('kopor_portal_settings_group', 'kopor_login_url', ['sanitize_callback' => 'esc_url_raw', 'default' => wp_login_url()]);
@@ -95,6 +106,7 @@ add_action('admin_init', function() {
     register_setting('kopor_portal_settings_group', 'kopor_role_admin', ['sanitize_callback' => 'sanitize_text_field']);
     register_setting('kopor_portal_settings_group', 'kopor_role_staff', ['sanitize_callback' => 'sanitize_text_field']);
     register_setting('kopor_portal_settings_group', 'kopor_role_client', ['sanitize_callback' => 'sanitize_text_field']);
+    register_setting('kopor_portal_settings_group', 'kopor_disable_admin_bar', ['sanitize_callback' => 'absint']);
 
     register_setting('kopor_portal_settings_group', 'kopor_profile_btn_label', ['sanitize_callback' => 'sanitize_text_field']);
     register_setting('kopor_portal_settings_group', 'kopor_profile_btn_url', ['sanitize_callback' => 'esc_url_raw']);
@@ -116,6 +128,7 @@ add_action('admin_init', function() {
     add_settings_field('kopor_role_admin', esc_html__('Admin Role Slug', 'kosubmit-portal-lite'), 'kopor_render_role_admin_field', 'kopor-portal-settings', 'kopor_portal_role_section');
     add_settings_field('kopor_role_staff', esc_html__('Staff Role Slug', 'kosubmit-portal-lite'), 'kopor_render_role_staff_field', 'kopor-portal-settings', 'kopor_portal_role_section');
     add_settings_field('kopor_role_client', esc_html__('Client Role Slug', 'kosubmit-portal-lite'), 'kopor_render_role_client_field', 'kopor-portal-settings', 'kopor_portal_role_section');
+    add_settings_field('kopor_disable_admin_bar', esc_html__('Hide Admin Bar', 'kosubmit-portal-lite'), 'kopor_render_disable_admin_bar_field', 'kopor-portal-settings', 'kopor_portal_role_section');
 
     add_settings_field('kopor_profile_btn_label', esc_html__('Profile Button - Label', 'kosubmit-portal-lite'), 'kopor_render_profile_btn_label', 'kopor-portal-settings', 'kopor_profile_buttons_section');
     add_settings_field('kopor_profile_btn_url', esc_html__('Profile Button - URL', 'kosubmit-portal-lite'), 'kopor_render_profile_btn_url', 'kopor-portal-settings', 'kopor_profile_buttons_section');
@@ -280,6 +293,14 @@ function kopor_render_role_client_field() {
     $value = get_option('kopor_role_client', 'kopor_client');
     echo '<input type="text" name="kopor_role_client" value="' . esc_attr($value) . '" class="regular-text" style="background-color: #f8f9fa; font-family: monospace;">';
     echo '<p class="description">' . esc_html__('The system "slug" for the Client role. This is the internal database identifier (e.g., kopor_client), not the display name. Default display name is Portal Client', 'kosubmit-portal-lite') . '</p>';
+}
+
+function kopor_render_disable_admin_bar_field() {
+    $value = get_option('kopor_disable_admin_bar', 0);
+    echo '<label style="display: flex; align-items: center; gap: 8px;">';
+    echo '<input type="checkbox" name="kopor_disable_admin_bar" value="1" ' . checked(1, $value, false) . ' />';
+    echo esc_html__('Hide the WordPress admin bar for all portal users (including Portal Admins). Only true WordPress Administrators will see it.', 'kosubmit-portal-lite');
+    echo '</label>';
 }
 
 function kopor_render_profile_btn_label() {

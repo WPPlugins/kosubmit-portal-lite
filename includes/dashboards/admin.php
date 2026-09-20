@@ -16,7 +16,7 @@ function kopor_admin_dashboard_view() {
     
     $roles = kopor_get_portal_roles();
 
-    if (!current_user_can('manage_options') && !current_user_can($roles['admin'])) {
+    if (!current_user_can('manage_options') && !in_array($roles['admin'], (array) wp_get_current_user()->roles)) {
         return '<div class="kopor-empty-state">' . esc_html__('Permission denied. You must be an administrator or portal admin to view this dashboard.', 'kosubmit-portal-lite') . '</div>';
     }
 
@@ -29,7 +29,7 @@ function kopor_admin_dashboard_view() {
         if (!isset($_POST['kopor_staff_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['kopor_staff_nonce'])), 'kopor_staff_create')) {
             $staff_creation_message = '<div class="kopor-toast-trigger" data-type="error" data-message="' . esc_attr__('Security check failed.', 'kosubmit-portal-lite') . '"></div>';
         } else {
-            if (!current_user_can('manage_options') && !current_user_can($roles['admin'])) {
+            if (!current_user_can('manage_options') && !in_array($roles['admin'], (array) wp_get_current_user()->roles)) {
                 $staff_creation_message = '<div class="kopor-toast-trigger" data-type="error" data-message="' . esc_attr__('Permission denied to create users.', 'kosubmit-portal-lite') . '"></div>';
             } else {
                 $username = sanitize_user(wp_unslash($_POST['new_staff_username']));
@@ -68,9 +68,15 @@ function kopor_admin_dashboard_view() {
     $kopor_assigned_meta_key = get_option('kopor_assigned_staff_meta');
     $kopor_status_meta_key = get_option('kopor_submission_status_meta', 'submission_status');
 
-    $all_statuses = kopor_get_submission_statuses();
-
     $selected_form = isset($_GET['form_filter']) ? intval(wp_unslash($_GET['form_filter'])) : 0;
+
+    // Smart Status Loading: Form-specific vs. Global Master List
+    if ($selected_form > 0) {
+        $all_statuses = kopor_get_submission_statuses($selected_form);
+    } else {
+        $all_statuses = kopor_get_all_active_statuses();
+    }
+    
     $selected_client = isset($_GET['client_filter']) ? sanitize_text_field(wp_unslash($_GET['client_filter'])) : '';
     $selected_staff = isset($_GET['assigned_staff_filter']) ? sanitize_text_field(wp_unslash($_GET['assigned_staff_filter'])) : '';
     $start_date = isset($_GET['start_date']) ? sanitize_text_field(wp_unslash($_GET['start_date'])) : '';
@@ -311,12 +317,13 @@ function kopor_admin_dashboard_view() {
                 }
                 
                 $client_name = function_exists('kopor_format_field_value') ? kopor_format_field_value($entry->client_name ?: 'N/A') : esc_html($entry->client_name ?: 'N/A');
-                $current_status = $entry->submission_status ?: 'new_application';
+                $current_status = $entry->submission_status ?: kopor_get_default_submission_status($entry->form_id);
                 $status_label = $all_statuses[$current_status] ?? esc_html__('Unknown Status', 'kosubmit-portal-lite');
                 
                 $detail_url = add_query_arg([
                     'entry_id' => $entry->entry_id, 
-                    'kopor_entry_nonce' => wp_create_nonce('kopor_view_entry_' . $entry->entry_id)
+                    'kopor_entry_nonce' => wp_create_nonce('kopor_view_entry_' . $entry->entry_id),
+                    'cb' => time()
                 ], get_permalink());
                 
                 echo '<div class="kopor-list-row">';
@@ -338,7 +345,7 @@ function kopor_admin_dashboard_view() {
                 echo '</div>';
                 
                 echo '<div class="kopor-list-cell kopor-list-cell-status" data-label="' . esc_attr__('Status:', 'kosubmit-portal-lite') . '">';
-                echo '<span class="kopor-status-badge kopor-status-' . esc_attr($current_status) . '">' . esc_html($status_label) . '</span>';
+                echo kopor_render_status_badge($entry->submission_status ?: kopor_get_default_submission_status($entry->form_id), $entry->form_id, false);
                 echo '</div>';
                 
                 echo '<div class="kopor-list-cell kopor-list-cell-action" data-label="">';
@@ -414,7 +421,7 @@ function kopor_admin_dashboard_view() {
         echo '<div class="kopor-empty-state">' . esc_html__('No staff users found. Create one above to get started.', 'kosubmit-portal-lite') . '</div>';
     } else {
         echo '<div class="kopor-staff-users-table-wrapper">';
-        echo '<table class="kopor-users-table kopor-staff-table" style="width: 100%; border-collapse: collapse; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">';
+        echo '<table class="kopor-users-table kopor-staff-table">';
         echo '<thead class="kopor-table-head" style="border-bottom: 2px solid #dee2e6;">';
         echo '<tr>';
         echo '<th style="padding: 12px; text-align: left; font-weight: 600;">' . esc_html__('Username', 'kosubmit-portal-lite') . '</th>';
@@ -440,14 +447,14 @@ function kopor_admin_dashboard_view() {
             echo '<td style="padding: 12px;"><strong>' . esc_html($staff_user->user_login) . '</strong></td>';
             echo '<td style="padding: 12px;">' . esc_html($staff_user->user_email) . '</td>';
             echo '<td style="padding: 12px;">' . esc_html($staff_user->display_name) . '</td>';
-            echo '<td style="padding: 12px;"><span style="background: #e7f3ff; padding: 4px 8px; border-radius: 4px; font-weight: 600;">' . esc_html($assigned_count) . '</span></td>';
+            echo '<td style="padding: 12px;"><span class="kopor-count-pill">' . esc_html($assigned_count) . '</span></td>';
             echo '<td style="padding: 12px; text-align: center;">';
             
             echo '<div style="display: flex; gap: 5px; justify-content: center;">';
             
             $staff_nonce = wp_create_nonce('kopor_staff_action');
 
-            echo '<button class="kopor-btn kopor-btn-danger kopor-btn-sm kopor-delete-staff-btn" 
+            echo '<button class="kopor-btn-secondary kopor-btn kopor-btn-sm kopor-delete-staff-btn" 
             data-user-id="' . esc_attr($staff_user->ID) . '" 
             data-username="' . esc_attr($staff_user->user_login) . '" 
             data-assigned-count="' . esc_attr($assigned_count) . '" 
@@ -504,7 +511,7 @@ function kopor_admin_dashboard_view() {
         echo '<div class="kopor-empty-state">' . esc_html__('No client users found.', 'kosubmit-portal-lite') . '</div>';
     } else {
         echo '<div class="kopor-client-users-table-wrapper" style="overflow-x: auto;">';
-        echo '<table class="kopor-users-table kopor-client-table" style="width: 100%; border-collapse: collapse; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">';
+        echo '<table class="kopor-users-table kopor-client-table">';
         echo '<thead class="kopor-table-head" style="border-bottom: 2px solid #dee2e6;">';
         echo '<tr>';
         echo '<th style="padding: 12px; text-align: left; font-weight: 600;">' . esc_html__('Username', 'kosubmit-portal-lite') . '</th>';
@@ -532,7 +539,7 @@ function kopor_admin_dashboard_view() {
             echo '<td style="padding: 12px;">' . esc_html($client_user->user_email) . '</td>';
             echo '<td style="padding: 12px;">' . esc_html($client_user->display_name) . '</td>';
             echo '<td style="padding: 12px;">' . esc_html(date_i18n(get_option('date_format'), strtotime($client_user->user_registered))) . '</td>';
-            echo '<td style="padding: 12px;"><span style="background: #e7f3ff; padding: 4px 8px; border-radius: 4px; font-weight: 600;">' . esc_html($submission_count) . '</span></td>';
+            echo '<td style="padding: 12px;"><span class="kopor-count-pill">' . esc_html($submission_count) . '</span></td>';
             echo '</tr>';
         }
         

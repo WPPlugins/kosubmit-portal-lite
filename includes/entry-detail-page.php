@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - Entry Detail Page
- * Version: 13.0.2 (Compliant)
+ * Version: 13.1.0 (Compliant)
  * Renders the detail view for a specific form submission.
  */
 
@@ -11,7 +11,6 @@ defined( 'ABSPATH' ) || die;
 add_action('template_redirect', 'kopor_maybe_show_entry_detail');
 
 function kopor_maybe_show_entry_detail() {
-    // COMPLIANCE FIX: Added wp_unslash before intval
     // phpcs:ignore WordPress.Security.NonceVerification.Recommended
     $entry_id = isset($_GET['entry_id']) ? intval(wp_unslash($_GET['entry_id'])) : 0;
 
@@ -77,7 +76,7 @@ function kopor_render_entry_detail_page($entry_id) {
     
     $client_name = $meta_data[$kopor_client_meta_key] ?? 'N/A';
     $assigned_staff = $meta_data[$kopor_assigned_meta_key] ?? '';
-    $current_status = $meta_data[$kopor_status_meta_key] ?? 'new_application';
+    $current_status = $meta_data[$kopor_status_meta_key] ?? kopor_get_default_submission_status($form_id);
     $submitting_user_id = $meta_data[$kopor_user_id_meta_key] ?? 0;
     $submitting_user_email = $meta_data[$kopor_user_email_meta_key] ?? '';
     
@@ -100,7 +99,7 @@ function kopor_render_entry_detail_page($entry_id) {
     $form = Forminator_API::get_form($form_id);
     $form_name = $form && isset($form->settings['formName']) ? $form->settings['formName'] : 'Form #' . intval($form_id);
     
-    $all_statuses = kopor_get_submission_statuses();
+    $all_statuses = kopor_get_submission_statuses($form_id);
     $status_label = $all_statuses[$current_status] ?? __('Unknown Status', 'kosubmit-portal-lite');
     
     // USE DYNAMIC SECONDARY FORM LOOKUPS
@@ -116,14 +115,13 @@ function kopor_render_entry_detail_page($entry_id) {
 
     ob_start();
     ?>
-    
+
     <div class="kopor-entry-detail-page" data-entry-id="<?php echo esc_attr($entry_id); ?>" data-cache-bust="<?php echo esc_attr(time()); ?>">
     
     <div id="kopor-toast-container" class="kopor-toast-container"></div>
         
         <div class="kopor-detail-header">
             <?php 
-            // Defeat aggressive browser caching by appending a fresh timestamp
             $back_url = remove_query_arg('entry_id');
             $back_url = add_query_arg('cb', time(), $back_url); 
             ?>
@@ -131,7 +129,6 @@ function kopor_render_entry_detail_page($entry_id) {
                 <?php esc_html_e('← Back to List', 'kosubmit-portal-lite'); ?>
             </a>
             <h2><?php 
-                /* translators: %s: Entry ID */
                 printf( esc_html__('Submission Details: Entry #%s', 'kosubmit-portal-lite'), esc_html($entry_id)); 
             ?></h2>
         </div>
@@ -157,9 +154,7 @@ function kopor_render_entry_detail_page($entry_id) {
                 </div>
                 <div class="kopor-detail-item">
                     <strong><?php esc_html_e('Current Status:', 'kosubmit-portal-lite'); ?></strong>
-                    <span class="kopor-status-badge kopor-status-<?php echo esc_attr($current_status); ?>">
-                        <?php echo esc_html($status_label); ?>
-                    </span>
+                    <?php echo kopor_render_status_badge($current_status, $form_id); ?>
                 </div>
                 <?php if ($is_admin || $is_staff): ?>
                 <div class="kopor-detail-item">
@@ -194,67 +189,51 @@ function kopor_render_entry_detail_page($entry_id) {
                 <span class="kopor-collapse-icon">▼</span>
             </div>
             <div class="kopor-card-content">
-                <table class="kopor-detail-table">
-                <tbody>
+                
+                <!-- NEW DIV GRID STRUCTURE -->
+                <div class="kopor-submission-grid">
                     <?php 
-                    // Create a lookup array for fast access to submitted data
                     $meta_lookup = [];
                     foreach ($meta as $row) {
                         $meta_lookup[$row->meta_key] = $row->meta_value;
                     }
                     
                     if ($form && isset($form->fields) && is_array($form->fields)) {
-                        // Loop through the actual form fields in their correct order
                         foreach ($form->fields as $field) {
                             $slug = $field->slug ?? '';
                             $type = $field->type ?? '';
                             
-                            // Skip structural/display fields
-                            if (in_array($type, ['html', 'page-break', 'section', 'captcha', 'hidden'])) {
-                                continue;
-                            }
+                            if (in_array($type, ['html', 'page-break', 'section', 'captcha', 'hidden'])) { continue; }
                             
-                            // Get the proper label
                             $label = kopor_get_field_label($slug, $form);
-                            
-                            // Get the value from our lookup array, or an empty string if it wasn't submitted
                             $raw_value = $meta_lookup[$slug] ?? '';
-                            
-                            // Format the value
                             $formatted_value = kopor_format_field_value($raw_value);
                             
-                            // If it's completely empty, display a placeholder dash for visual consistency
                             if (empty(trim(strip_tags($formatted_value)))) {
                                 $formatted_value = '<span style="color: #ccc;">—</span>';
                             }
                             ?>
-                            <tr>
-                                <td class="kopor-meta-key"><?php echo esc_html($label); ?></td>
-                                <td class="kopor-field-value"><?php echo wp_kses_post($formatted_value); ?></td>
-                            </tr>
+                            <div class="kopor-submission-row">
+                                <div class="kopor-submission-label"><?php echo esc_html($label); ?></div>
+                                <div class="kopor-submission-value"><?php echo wp_kses_post($formatted_value); ?></div>
+                            </div>
                             <?php
                         }
                     } else {
-                        // Fallback to the old method if the form object fails to load
                         foreach ($meta as $row) {
-                            if (in_array($row->meta_key, [$kopor_assigned_meta_key, $kopor_status_meta_key, $kopor_user_id_meta_key, 'submission_id', get_option('kopor_submission_id_meta', 'hidden-2'), get_option('kopor_submitter_info_meta', 'hidden-3'), '_forminator_user_ip'])) {
-                                continue;
-                            }
-                            
-                            if (strpos($row->meta_key, 'kopor_staff_note_') === 0 || strpos($row->meta_key, 'kopor_doc_request_') === 0) {
-                                continue;
-                            }
+                            if (in_array($row->meta_key, [$kopor_assigned_meta_key, $kopor_status_meta_key, $kopor_user_id_meta_key, 'submission_id', get_option('kopor_submission_id_meta', 'hidden-2'), get_option('kopor_submitter_info_meta', 'hidden-3'), '_forminator_user_ip'])) { continue; }
+                            if (strpos($row->meta_key, 'kopor_staff_note_') === 0 || strpos($row->meta_key, 'kopor_doc_request_') === 0) { continue; }
                             ?>
-                            <tr>
-                                <td class="kopor-meta-key"><?php echo esc_html(kopor_get_field_label($row->meta_key, $form)); ?></td>
-                                <td class="kopor-field-value"><?php echo wp_kses_post(kopor_format_field_value($row->meta_value)); ?></td>
-                            </tr>
+                            <div class="kopor-submission-row">
+                                <div class="kopor-submission-label"><?php echo esc_html(kopor_get_field_label($row->meta_key, $form)); ?></div>
+                                <div class="kopor-submission-value"><?php echo wp_kses_post(kopor_format_field_value($row->meta_value)); ?></div>
+                            </div>
                             <?php 
                         }
                     }
                     ?>
-                </tbody>
-                </table>
+                </div> 
+                
             </div> 
         </div>
         
@@ -458,7 +437,7 @@ function kopor_render_entry_detail_page($entry_id) {
             <div id="kopor-modal-review-<?php echo esc_attr($entry_id); ?>" 
                  class="kopor-hidden-form-container" 
                  data-entry-id="<?php echo esc_attr($entry_id); ?>" 
-                 data-status-on-submit="awaiting_client_review">
+                 >
                 <h4><?php esc_html_e('Upload for Client Review', 'kosubmit-portal-lite'); ?></h4>
                 <?php echo do_shortcode('[forminator_form id="' . esc_attr($review_form_id) . '"]'); ?>
               
@@ -483,51 +462,20 @@ function kopor_render_entry_detail_page($entry_id) {
                             event.stopPropagation();
                             $form.find('.forminator-response-message').hide();
                             
-                            $.ajax({
-                                url: kopor_ajax.ajaxurl,
-                                type: 'POST',
-                                cache: false,
-                                data: {
-                                    action: 'kopor_update_submission_status',
-                                    nonce: kopor_ajax.v5_nonce,
-                                    entry_id: entryId,
-                                    new_status: 'awaiting_client_review'
-                                },
-                                success: function(response) {
-                                    if(typeof hlShowToast === 'function') {
-                                        koporShowToast('Document uploaded for client review successfully!', 'success');
-                                    }
-                                    
-                                    var $statusBadge = $('.kopor-overview-card .kopor-status-badge');
-                                    if ($statusBadge.length) {
-                                        $statusBadge
-                                            .removeClass(function(index, className) {
-                                                return (className.match(/\bkopor-status-\S+/g) || []).join(' ');
-                                            })
-                                            .addClass('kopor-status-badge kopor-status-awaiting_client_review')
-                                            .text('Awaiting Client Review/Sign (75%)');
-                                    }
-                                    
-                                    $('html, body').css({
-                                        'overflow': 'hidden',
-                                        'position': 'fixed',
-                                        'width': '100%'
-                                    });
-                                    
-                                    setTimeout(function() {
-                                        window.location.href = window.location.href.split('#')[0] + '#documents-uploaded';
-                                        window.location.reload();
-                                    }, 1500);
-                                },
-                                error: function(xhr, status, error) {
-                                    if(typeof hlShowToast === 'function') {
-                                        koporShowToast('Document uploaded but status update failed. Please refresh.', 'error');
-                                    }
-                                    setTimeout(function() {
-                                        $('.kopor-modal-close').click();
-                                    }, 2000);
-                                }
+                            if(typeof koporShowToast === 'function') {
+                            koporShowToast('Document uploaded successfully!', 'success');
+                            }
+
+                            $('html, body').css({
+                                'overflow': 'hidden',
+                                'position': 'fixed',
+                                'width': '100%'
                             });
+
+                            setTimeout(function() {
+                                window.location.href = window.location.href.split('#')[0] + '#documents-uploaded';
+                                window.location.reload();
+                            }, 1500);
                         }
                     });
                 });
@@ -539,7 +487,7 @@ function kopor_render_entry_detail_page($entry_id) {
             <div id="kopor-modal-final-<?php echo esc_attr($entry_id); ?>" 
                  class="kopor-hidden-form-container" 
                  data-entry-id="<?php echo esc_attr($entry_id); ?>" 
-                 data-status-on-submit="complete">
+                 >
                 <h4><?php esc_html_e('Upload Final Document', 'kosubmit-portal-lite'); ?></h4>
                 <?php echo do_shortcode('[forminator_form id="' . esc_attr($final_form_id) . '"]'); ?>
                 
@@ -564,51 +512,20 @@ function kopor_render_entry_detail_page($entry_id) {
                             event.stopPropagation();
                             $form.find('.forminator-response-message').hide();
                             
-                            $.ajax({
-                                url: kopor_ajax.ajaxurl,
-                                type: 'POST',
-                                cache: false,
-                                data: {
-                                    action: 'kopor_update_submission_status',
-                                    nonce: kopor_ajax.v5_nonce,
-                                    entry_id: entryId,
-                                    new_status: 'complete'
-                                },
-                                success: function(response) {
-                                    if(typeof hlShowToast === 'function') {
-                                        koporShowToast('Final document uploaded successfully! Submission marked as Complete.', 'success');
-                                    }
-                                    
-                                    var $statusBadge = $('.kopor-overview-card .kopor-status-badge');
-                                    if ($statusBadge.length) {
-                                        $statusBadge
-                                            .removeClass(function(index, className) {
-                                                return (className.match(/\bkopor-status-\S+/g) || []).join(' ');
-                                            })
-                                            .addClass('kopor-status-badge kopor-status-complete')
-                                            .text('Complete (100%)');
-                                    }
-                                    
-                                    $('html, body').css({
-                                        'overflow': 'hidden',
-                                        'position': 'fixed',
-                                        'width': '100%'
-                                    });
-                                    
-                                    setTimeout(function() {
-                                        window.location.href = window.location.href.split('#')[0] + '#documents-uploaded';
-                                        window.location.reload();
-                                    }, 1500);
-                                },
-                                error: function(xhr, status, error) {
-                                    if(typeof hlShowToast === 'function') {
-                                        koporShowToast('Document uploaded but status update failed. Please refresh.', 'error');
-                                    }
-                                    setTimeout(function() {
-                                        $('.kopor-modal-close').click();
-                                    }, 2000);
-                                }
+                            if(typeof koporShowToast === 'function') {
+                            koporShowToast('Document uploaded successfully!', 'success');
+                            }
+
+                            $('html, body').css({
+                                'overflow': 'hidden',
+                                'position': 'fixed',
+                                'width': '100%'
                             });
+
+                            setTimeout(function() {
+                                window.location.href = window.location.href.split('#')[0] + '#documents-uploaded';
+                                window.location.reload();
+                            }, 1500);
                         }
                     });
                 });
@@ -639,7 +556,7 @@ function kopor_render_entry_detail_page($entry_id) {
             <div id="kopor-modal-client-docs-<?php echo esc_attr($entry_id); ?>" 
                  class="kopor-hidden-form-container" 
                  data-entry-id="<?php echo esc_attr($entry_id); ?>" 
-                 data-status-on-submit="docs_under_review">
+                 >
                 <h4><?php esc_html_e('Upload Documents', 'kosubmit-portal-lite'); ?></h4>
                 <?php echo do_shortcode('[forminator_form id="' . esc_attr($client_docs_form_id) . '"]'); ?>
               
@@ -669,51 +586,20 @@ function kopor_render_entry_detail_page($entry_id) {
                             event.stopPropagation();
                             $form.find('.forminator-response-message').hide();
                             
-                            $.ajax({
-                                url: kopor_ajax.ajaxurl,
-                                type: 'POST',
-                                cache: false,
-                                data: {
-                                    action: 'kopor_update_submission_status',
-                                    nonce: kopor_ajax.v5_nonce,
-                                    entry_id: entryId,
-                                    new_status: 'docs_under_review'
-                                },
-                                success: function(response) {
-                                    if(typeof hlShowToast === 'function') {
-                                        koporShowToast('Documents uploaded successfully! Your submission is now under review.', 'success');
-                                    }
-                                    
-                                    var $statusBadge = $('.kopor-overview-card .kopor-status-badge');
-                                    if ($statusBadge.length) {
-                                        $statusBadge
-                                            .removeClass(function(index, className) {
-                                                return (className.match(/\bkopor-status-\S+/g) || []).join(' ');
-                                            })
-                                            .addClass('kopor-status-badge kopor-status-docs_under_review')
-                                            .text('Documents Under Review (50%)');
-                                    }
-                                    
-                                    $('html, body').css({
-                                        'overflow': 'hidden',
-                                        'position': 'fixed',
-                                        'width': '100%'
-                                    });
-                                    
-                                    setTimeout(function() {
-                                        window.location.href = window.location.href.split('#')[0] + '#documents-uploaded';
-                                        window.location.reload();
-                                    }, 1500);
-                                },
-                                error: function(xhr, status, error) {
-                                    if(typeof hlShowToast === 'function') {
-                                        koporShowToast('Documents uploaded but status update failed. Please refresh.', 'error');
-                                    }
-                                    setTimeout(function() {
-                                        $('.kopor-modal-close').click();
-                                    }, 2000);
-                                }
+                            if(typeof koporShowToast === 'function') {
+                            koporShowToast('Document uploaded successfully!', 'success');
+                            }
+
+                            $('html, body').css({
+                                'overflow': 'hidden',
+                                'position': 'fixed',
+                                'width': '100%'
                             });
+
+                            setTimeout(function() {
+                                window.location.href = window.location.href.split('#')[0] + '#documents-uploaded';
+                                window.location.reload();
+                            }, 1500);
                         }
                     });
                 });
@@ -792,13 +678,9 @@ function kopor_render_entry_detail_page($entry_id) {
                         $('html, body').animate({
                             scrollTop: $documentsSection.offset().top - 100
                         }, 800, function() {
-                            $documentsSection.css({
-                                'box-shadow': '0 0 20px rgba(199, 174, 106, 0.6)',
-                                'transition': 'box-shadow 0.3s ease'
-                            });
-                            
+                            $documentsSection.addClass('kopor-highlight-pulse');
                             setTimeout(function() {
-                                $documentsSection.css('box-shadow', '');
+                            $documentsSection.removeClass('kopor-highlight-pulse');
                             }, 2000);
                         });
                         
@@ -842,9 +724,9 @@ function kopor_render_entry_detail_page($entry_id) {
                 </div>
                 <?php endif; ?>
                 
-                <?php if ($is_admin): ?>
+                <?php if ($is_admin || $is_staff): ?>
                 <div class="kopor-sidebar-card">
-                    <h3><?php esc_html_e('Admin Controls', 'kosubmit-portal-lite'); ?></h3>
+                    <h3><?php esc_html_e('Submission Controls', 'kosubmit-portal-lite'); ?></h3>
                     <form id="kopor-admin-controls-form-<?php echo esc_attr($entry_id); ?>" class="kopor-admin-controls-form">
                         <input type="hidden" name="entry_id" value="<?php echo esc_attr($entry_id); ?>">
                         
@@ -1024,7 +906,6 @@ function kopor_get_linked_entries_enhanced($entry_id) {
     
     $kopor_submission_id_meta_key = get_option('kopor_submission_id_meta', 'hidden-2');
     $submitter_info_meta_key = get_option('kopor_submitter_info_meta', 'hidden-3');
-    $request_docs_form_id = null; 
     
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $linked_entry_ids = $wpdb->get_col($wpdb->prepare(
@@ -1070,7 +951,7 @@ function kopor_get_linked_entries_enhanced($entry_id) {
                 } else {
                     $submitted_by = $submitter_email;
                 }
-           } else {
+            } else {
                 // First try the hidden field
                 $submitter_identifier = $wpdb->get_var($wpdb->prepare(
                     "SELECT meta_value FROM {$wpdb->prefix}frmt_form_entry_meta 
@@ -1100,29 +981,8 @@ function kopor_get_linked_entries_enhanced($entry_id) {
             }
             
             $entry_type = 'uploaded_document';
-            $files = [];
             $request_message = '';
-            
-            if ($request_docs_form_id && intval($entry_data->form_id) === intval($request_docs_form_id)) {
-                $entry_type = 'document_request';
-                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-                $all_meta = $wpdb->get_results($wpdb->prepare(
-                    "SELECT meta_key, meta_value FROM {$wpdb->prefix}frmt_form_entry_meta 
-                      WHERE entry_id = %d",
-                    $linked_id
-                ));
-                
-                foreach ($all_meta as $meta_row) {
-                    if (strpos($meta_row->meta_key, 'textarea') !== false || 
-                        strpos($meta_row->meta_key, 'message') !== false ||
-                        strpos($meta_row->meta_key, 'text-') !== false) {
-                        $request_message = $meta_row->meta_value;
-                        break;
-                    }
-                }
-            } else {
-                $files = kopor_extract_files_from_entry($linked_id);
-            }
+            $files = kopor_extract_files_from_entry($linked_id);
             
             $entries[] = [
                 'entry_id' => $entry_data->entry_id,

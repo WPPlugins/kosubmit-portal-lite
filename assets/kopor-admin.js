@@ -1,6 +1,6 @@
 jQuery(document).ready(function($) {
 
-    console.log('kosubmit portal lite JS Loaded - Version 13.0.2 (Compliant)');
+    console.log('kosubmit portal lite JS Loaded - Version 13.1.0 (Compliant)');
 
     // --- 1. Tab Switching Logic & Memory ---
     var forceSettings = $('.kopor-toast-trigger').length > 0;
@@ -483,17 +483,6 @@ jQuery(document).ready(function($) {
                     $('#kopor-doc-requests-body').prepend($newRow);
                     $newRow.slideDown(300);
                     
-                    // Update main status badge to Awaiting Docs
-                    var $statusBadge = $('.kopor-overview-card .kopor-status-badge');
-                    if ($statusBadge.length) {
-                        $statusBadge
-                            .removeClass(function(index, className) {
-                                return (className.match(/\bkopor-status-\S+/g) || []).join(' ');
-                            })
-                            .addClass('kopor-status-badge kopor-status-awaiting_client_docs')
-                            .text('Awaiting Client Documents');
-                    }
-                    
                 } else {
                     koporShowToast(response.data || 'Failed to send request', 'error');
                 }
@@ -586,4 +575,114 @@ jQuery(document).ready(function($) {
             }
         });
     });
+
+    // --- 15. Status repeater engine and UI ---
+    if ($('#kopor_custom_statuses_json').length) {
+        
+        var $tbody = $('#kopor-status-tbody');
+        var $jsonInput = $('#kopor_custom_statuses_json');
+        var initialData = JSON.parse($jsonInput.val() || '[]');
+
+        // Render a single row
+        function addStatusRow(status) {
+            var isDefault = status.is_default ? 'checked' : '';
+            var rowHtml = `
+                <tr class="kopor-status-row">
+                    <td style="cursor: move; text-align: center; color: #888;">☰</td>
+                    <td>
+                        <input type="text" class="regular-text kopor-status-label" value="${status.label}" placeholder="e.g. Under Review" required>
+                    </td>
+                    <td>
+                        <input type="text" class="regular-text kopor-status-slug" value="${status.slug}" readonly style="background: #f0f0f1; color: #666; border-color: #dcdcde;">
+                    </td>
+                    <td style="text-align: center;">
+                        <input type="radio" name="kopor_default_status_radio" class="kopor-status-default-radio" ${isDefault}>
+                    </td>
+                    <td style="text-align: center;">
+                        <button type="button" class="button kopor-remove-status-row" style="color: #dc3232; border-color: #dc3232;">X</button>
+                    </td>
+                </tr>
+            `;
+            $tbody.append(rowHtml);
+        }
+
+        // Initialize rows
+        initialData.forEach(function(status) {
+            addStatusRow(status);
+        });
+
+        // Add new row button
+        $('#kopor-add-status-row').on('click', function(e) {
+            e.preventDefault();
+            addStatusRow({ slug: '', label: '', is_default: false });
+        });
+
+        // Remove row
+        $(document).on('click', '.kopor-remove-status-row', function(e) {
+            e.preventDefault();
+            if ($tbody.find('.kopor-status-row').length > 1) {
+                $(this).closest('tr').remove();
+            } else {
+                alert('You must have at least one status.');
+            }
+        });
+
+        // Auto-generate slug from label (only if slug is empty)
+        $(document).on('keyup', '.kopor-status-label', function() {
+            var $row = $(this).closest('tr');
+            var $slugInput = $row.find('.kopor-status-slug');
+            
+            // Only auto-fill if it's a new unsaved status
+            if (!$slugInput.val() || $slugInput.data('auto-generating')) {
+                $slugInput.data('auto-generating', true);
+                var slug = $(this).val().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/(^_|_$)/g, '');
+                $slugInput.val(slug);
+            }
+        });
+
+        // Enable Drag and Drop Sorting
+        $tbody.sortable({
+            handle: 'td:first-child',
+            axis: 'y',
+            cursor: 'move'
+        });
+
+        // Pack data back into JSON before saving
+        $('#kopor-forminator-settings-form').on('submit', function() {
+            var statuses = [];
+            $tbody.find('.kopor-status-row').each(function() {
+                statuses.push({
+                    label: $(this).find('.kopor-status-label').val(),
+                    slug: $(this).find('.kopor-status-slug').val(),
+                    is_default: $(this).find('.kopor-status-default-radio').is(':checked')
+                });
+            });
+            $jsonInput.val(JSON.stringify(statuses));
+        });
+    }
+
+});
+
+jQuery(document).ready(function($) {
+    // ---------------------------------------------------------
+    // MOBILE FILTER TOGGLE
+    // ---------------------------------------------------------
+    if ($('.kopor-filter-form').length) {
+        // Inject the toggle button right before the form
+        $('.kopor-filter-form').before('<button type="button" class="kopor-mobile-filter-toggle">Show Filters ▼</button>');
+        
+        // Handle the click event
+        $(document).on('click', '.kopor-mobile-filter-toggle', function() {
+            var $form = $('.kopor-filter-form');
+            var $btn = $(this);
+            
+            $form.slideToggle(300, function() {
+                if ($form.is(':visible')) {
+                    $btn.text('Hide Filters ▲');
+                } else {
+                    $btn.text('Show Filters ▼');
+                }
+            });
+        });
+    }
 });

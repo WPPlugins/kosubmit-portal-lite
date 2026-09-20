@@ -135,16 +135,11 @@
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
-.kopor-status-filter-pill.all { background: var(--kopor-status-on-hold-bg); color: var(--kopor-status-on-hold-text); }
+/* --- Status Filter Pills --- */
+.kopor-status-filter-pill.all { background: var(--kopor-light-bg); color: inherit; }
 .kopor-status-filter-pill.new { background: var(--kopor-status-new-bg); color: var(--kopor-status-new-text); }
 .kopor-status-filter-pill.in_process { background: var(--kopor-status-in-process-bg); color: var(--kopor-status-in-process-text); }
-.kopor-status-filter-pill.awaiting_client_docs { background: var(--kopor-status-awaiting-docs-bg); color: var(--kopor-status-awaiting-docs-text); }
-.kopor-status-filter-pill.awaiting_client_review { background: var(--kopor-status-awaiting-review-bg); color: var(--kopor-status-awaiting-review-text); }
 .kopor-status-filter-pill.complete { background: var(--kopor-status-complete-bg); color: var(--kopor-status-complete-text); }
-.kopor-status-filter-pill.docs_under_review { background: var(--kopor-status-docs-review-bg); color: var(--kopor-status-docs-review-text); }
-.kopor-status-filter-pill.final_review { background: var(--kopor-status-final-review-bg); color: var(--kopor-status-final-review-text); }
-.kopor-status-filter-pill.on_hold, 
-.kopor-status-filter-pill.cancelled { background: var(--kopor-status-on-hold-bg); color: var(--kopor-status-on-hold-text); }
 
 /* Collapsible Filter Toggle */
 .kopor-filter-toggle {
@@ -264,7 +259,7 @@
 /* Secondary Button (Settings, Logout, Filter) */
 .kopor-btn-secondary {
     background-color: transparent !important;
-    color: inherit !important;
+    color: var(--kopor-btn-secondary-text) !important;
     border: 2px solid var(--kopor-border-color) !important;
 }
 .kopor-btn-secondary:hover:not(:disabled) {
@@ -273,19 +268,6 @@
     border: 2px solid var(--kopor-primary-accent) !important;
 }
 
-/* Danger Button (Destructive Actions) */
-.kopor-btn-danger {
-    background-color: transparent !important;
-    color: var(--kopor-danger-color) !important;
-    border: 2px solid var(--kopor-border-color) !important;
-    margin-top: 0;
-    margin-right: 0;
-}
-.kopor-btn-danger:hover:not(:disabled) {
-    background-color: var(--kopor-danger-hover-bg) !important;
-    color: var(--kopor-danger-hover-text) !important;
-    border: 2px solid var(--kopor-danger-color) !important;
-}
 
 .kopor-btn-sm { padding: 6px 12px !important; font-size: 13px !important; }
 
@@ -547,13 +529,13 @@ textarea.kopor-input { resize: vertical; min-height: 80px; }
     background: var(--kopor-light-bg);
 }
 
-/* Ensure the pill-shaped submission count matches perfectly */
-.kopor-users-table td span[style*="background: #e7f3ff"] {
-    background: var(--kopor-status-new-bg) !important;
-    color: var(--kopor-status-new-text) !important;
-    border-radius: 20px !important;
-    padding: 4px 12px !important;
+.kopor-count-pill {
+    background: var(--kopor-status-new-bg);
+    color: var(--kopor-status-new-text);
+    border-radius: 20px;
+    padding: 4px 12px;
     font-size: 12px;
+    font-weight: 600;
 }
 
 /* File Links */
@@ -571,6 +553,9 @@ textarea.kopor-input { resize: vertical; min-height: 80px; }
 
 /* --- STATUS BADGES --- */
 .kopor-status-badge {
+    background-color: var(--badge-bg, var(--kopor-light-bg));
+    color: var(--badge-color, var(--kopor-text-color));
+    border: 1px solid var(--badge-border, var(--kopor-border-color));
     display: inline-flex !important;
     align-items: center;
     justify-content: center;
@@ -604,20 +589,11 @@ textarea.kopor-input { resize: vertical; min-height: 80px; }
     white-space: nowrap;
 }
 
+/* --- DEFAULT STATUS BADGES --- */
 .kopor-status-new { background: var(--kopor-status-new-bg); color: var(--kopor-status-new-text) !important; }
 .kopor-status-in_process { background: var(--kopor-status-in-process-bg); color: var(--kopor-status-in-process-text) !important; }
-.kopor-status-awaiting_client_docs { background: var(--kopor-status-awaiting-docs-bg); color: var(--kopor-status-awaiting-docs-text) !important; }
-.kopor-status-awaiting_client_review { background: var(--kopor-status-awaiting-review-bg); color: var(--kopor-status-awaiting-review-text) !important; }
 .kopor-status-complete { background: var(--kopor-status-complete-bg); color: var(--kopor-status-complete-text) !important; }
-.kopor-status-complete::after { content: '✓'; margin-left: 6px; font-weight: bold; }
 .kopor-badge-compact.kopor-status-complete::after { content: none; }
-.kopor-status-docs_under_review { background: var(--kopor-status-docs-review-bg); color: var(--kopor-status-docs-review-text) !important; }
-.kopor-status-final_review { background: var(--kopor-status-final-review-bg); color: var(--kopor-status-final-review-text) !important; }
-.kopor-status-on_hold { background: var(--kopor-status-on-hold-bg); color: var(--kopor-status-on-hold-text) !important; }
-.kopor-status-cancelled { background: var(--kopor-status-cancelled-bg); color: var(--kopor-status-cancelled-text) !important; text-decoration: line-through; }
-.kopor-status-badge.kopor-status-new_application { background: var(--kopor-status-new-bg); color: var(--kopor-status-new-text) !important; }
-.kopor-status-badge.kopor-status-invoice_issued { background: var(--kopor-status-invoice-issued-bg); color: var(--kopor-status-invoice-issued-text) !important; }
-.kopor-status-badge.kopor-status-payment_received { background: var(--kopor-status-payment-received-bg); color: var(--kopor-status-payment-received-text) !important; }
 
 /* --- Filter Bar Containers --- */
 .kopor-filter-form,
@@ -1004,4 +980,16 @@ textarea.kopor-input { resize: vertical; min-height: 80px; }
 .kopor-tab-button.active {
     outline: none !important;
     box-shadow: none !important;
+}
+
+.kopor-highlight-pulse {
+    box-shadow: 0 0 20px var(--kopor-primary-accent) !important;
+    transition: box-shadow 0.3s ease;
+}
+
+body .kopor-login-wrapper {
+    max-width: 500px !important;
+    margin: 60px auto !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
 }

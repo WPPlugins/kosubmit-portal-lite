@@ -2,8 +2,8 @@
 Contributors: kreativekabbage
 Tags: client portal, portal, submission portal
 Requires at least: 6.8
-Tested up to: 7.0.3
-Stable tag: 13.0.2
+Tested up to: 7.1.1
+Stable tag: 13.1.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -65,6 +65,19 @@ kreativekabbage kosubmit portal lite displays live, real-time data. You **must**
 3. Client Portal Submission History
 
 == Changelog ==
+
+= 13.1.0 =
+
+*Feature: Added a drag-and-drop Custom Status Builder to create, reorder, and define custom workflow stages.
+*Feature: Smart status badges now dynamically render and automatically extract progress percentages for compact views.
+*Feature: Dashboard status filters now intelligently synchronize based on the specific form being viewed.
+*Enhancement: Removed forced auto-status triggers, returning full manual workflow control to admins.
+*Enhancement: Refactored email templates to improve compatibility with email clients (like Outlook) and support dynamic branding.
+*Enhancement: Implemented cache-busting URLs on Entry Detail views to prevent browsers from showing stale data.
+*Enhancement: Optimized stylesheets by removing inline styles and obsolete "ghost" CSS classes.
+*Fix: Resolved a permission issue that prevented Portal Admins from deleting Staff users.
+*Fix: Updated user role validation to meet strict WordPress compliance standards.
+*Cleanup: Removed obsolete query logic from the document request engine.
 
 = 13.0.2 =
 * Added smart document request cards to detail view. 

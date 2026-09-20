@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - Frontend Settings AJAX Handlers
- * Version: 13.0.2 (Compliant)
+ * Version: 13.1.0 (Compliant)
  * Handles all settings management from the frontend portal (admin dashboard view)
  */
 
@@ -21,7 +21,13 @@ function kopor_ajax_delete_staff() {
         wp_die();
     }
     
-    if (!current_user_can('manage_options')) {
+    $roles = kopor_get_portal_roles();
+    $current_user = wp_get_current_user();
+    $user_roles = (array) $current_user->roles;
+    
+    $is_admin = current_user_can('manage_options') || in_array($roles['admin'], $user_roles);
+    
+    if (!$is_admin) {
         wp_send_json_error(esc_html__('Permission denied.', 'kosubmit-portal-lite'));
         wp_die();
     }
@@ -57,7 +63,6 @@ function kopor_ajax_delete_staff() {
         ]
     );
     
-    // COMPLIANCE FIX: Safe placement of the core file inclusion
     if ( ! function_exists( 'wp_delete_user' ) ) {
         require_once ABSPATH . 'wp-admin/includes/user.php';
     }

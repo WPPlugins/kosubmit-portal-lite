@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - AJAX Handlers
- * Version: 13.0.2 (Compliant)
+ * Version: 13.1.0 (Compliant)
  * Handles all frontend and backend AJAX requests for the Lite version.
  */
 
@@ -75,13 +75,22 @@ if (!function_exists('kopor_update_submission_status_handler')) {
             $entry_id = isset($_POST['entry_id']) ? intval(wp_unslash($_POST['entry_id'])) : 0;
             $new_status = isset($_POST['new_status']) ? sanitize_text_field(wp_unslash($_POST['new_status'])) : '';
 
+            if (!$entry_id) {
+                wp_send_json_error(esc_html__('Invalid entry.', 'kosubmit-portal-lite'));
+            }
+
+            global $wpdb;
+            // Fetch form ID first so we can validate against the correct form's statuses
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            $form_id = $wpdb->get_var($wpdb->prepare("SELECT form_id FROM {$wpdb->prefix}frmt_form_entry WHERE entry_id = %d", $entry_id));
+
             if (!function_exists('kopor_get_submission_statuses')) {
                  wp_send_json_error(esc_html__('Status helper missing.', 'kosubmit-portal-lite'));
             }
 
-            $valid_statuses = array_keys(kopor_get_submission_statuses());
+            $valid_statuses = array_keys(kopor_get_submission_statuses($form_id));
 
-            if (!$entry_id || !in_array($new_status, $valid_statuses)) {
+            if (!in_array($new_status, $valid_statuses)) {
                 wp_send_json_error(esc_html__('Invalid status.', 'kosubmit-portal-lite'));
             }
 
@@ -137,8 +146,9 @@ if (!function_exists('kopor_ajax_assign_staff_handler')) {
             $user_roles = (array) $current_user->roles;
             
             $is_admin = current_user_can('manage_options') || in_array($roles['admin'], $user_roles);
+            $is_staff = in_array($roles['staff'], $user_roles);
             
-            if (!$is_admin) {
+            if (!$is_admin && !$is_staff) {
                 wp_send_json_error(esc_html__('Permission denied.', 'kosubmit-portal-lite'));
             }
 
@@ -148,10 +158,11 @@ if (!function_exists('kopor_ajax_assign_staff_handler')) {
             if (!$entry_id) wp_send_json_error(esc_html__('Missing entry ID.', 'kosubmit-portal-lite'));
             if ($staff_login !== '' && !username_exists($staff_login)) wp_send_json_error(esc_html__('Invalid staff user.', 'kosubmit-portal-lite'));
 
+            global $wpdb;
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
             $form_id = $wpdb->get_var($wpdb->prepare("SELECT form_id FROM {$wpdb->prefix}frmt_form_entry WHERE entry_id = %d", $entry_id));
             $kopor_assigned_meta_key = kopor_get_form_meta_key($form_id, 'kopor_assigned_staff_meta');
-            global $wpdb;
+            
             
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
             $old_staff = $wpdb->get_var($wpdb->prepare("SELECT meta_value FROM {$wpdb->prefix}frmt_form_entry_meta WHERE entry_id = %d AND meta_key = %s", $entry_id, $kopor_assigned_meta_key));
@@ -277,7 +288,6 @@ if (!function_exists('kopor_add_doc_request_ajax_handler')) {
         
         if ($result !== false) {
             do_action('kopor_after_document_request_saved', $entry_id, $request_text, $current_user->ID);
-            if (function_exists('kopor_update_entry_status')) kopor_update_entry_status($entry_id, 'awaiting_client_docs');
             kopor_purge_entry_cache($entry_id);
             
             $like_pattern = $wpdb->esc_like('kopor_doc_request_') . '%';
@@ -509,7 +519,6 @@ if (!function_exists('kopor_handle_client_doc_upload_status')) {
         $original_entry_id = $data['submission_id'] ?? null; 
         if (empty($original_entry_id)) return;
 
-        if (function_exists('kopor_update_entry_status')) kopor_update_entry_status(intval($original_entry_id), 'in_process');
         kopor_purge_entry_cache(intval($original_entry_id));
         kopor_link_document_to_entry(intval($original_entry_id), $data, 'client_requested_docs');
     }
@@ -526,10 +535,8 @@ if (!function_exists('kopor_handle_staff_doc_upload_status')) {
             if (empty($original_entry_id)) return;
 
             $entry_id = intval($original_entry_id);
-            $new_status = ($form_id === $review_id) ? 'awaiting_client_review' : 'complete';
             $doc_type = ($form_id === $review_id) ? 'staff_review_upload' : 'staff_final_upload';
 
-            if (function_exists('kopor_update_entry_status')) kopor_update_entry_status($entry_id, $new_status);
             kopor_purge_entry_cache($entry_id);
             kopor_link_document_to_entry($entry_id, $data, $doc_type);
         }

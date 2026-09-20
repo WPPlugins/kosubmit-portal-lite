@@ -2,10 +2,10 @@
 /**
  * Plugin Name:       kosubmit portal lite
  * Description:       Role-aware client portal with form entry dashboards, workflow tracking, and staff assignment.
- * Version:           13.0.2
+ * Version:           13.1.0
  * Author:            kreativekabbage
  * Requires at least: 6.8
- * Tested up to:      7.0.3
+ * Tested up to:      7.1.1
  * License:           GPLv2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       kosubmit-portal-lite
@@ -15,7 +15,7 @@
 defined( 'ABSPATH' ) || die;
 
 if ( ! defined( 'KOPOR_VERSION' ) ) {
-    define('KOPOR_VERSION', '13.0.2'); 
+    define('KOPOR_VERSION', '13.2.0'); 
 }
 
 // Define constants
@@ -91,7 +91,7 @@ function kopor_enqueue_assets() {
         
         wp_register_style('kopor-print-style', KOPOR_URL . 'assets/kopor-print.css', ['kopor-variables'], $plugin_version);
         
-        wp_enqueue_script('kopor-admin-script', KOPOR_URL . 'assets/kopor-admin.js', ['jquery'], $plugin_version, true);
+        wp_enqueue_script('kopor-admin-script', KOPOR_URL . 'assets/kopor-admin.js', ['jquery', 'jquery-ui-sortable'], $plugin_version, true);
         
         wp_localize_script('kopor-admin-script', 'kopor_ajax', [
             'nonce'    => wp_create_nonce('kopor_ajax_assign'),
@@ -111,7 +111,7 @@ function kopor_enqueue_dashboard_admin_assets($hook) {
         
         wp_enqueue_style('kopor-admin-style', KOPOR_URL . 'assets/kopor-style.css', [], KOPOR_VERSION);
         wp_enqueue_style('kopor-dashboard-styles', KOPOR_URL . 'assets/dashboard-styles.css', ['kopor-admin-style'], KOPOR_VERSION);
-        wp_enqueue_script('kopor-admin-settings', KOPOR_URL . 'assets/kopor-admin.js', ['jquery'], KOPOR_VERSION, true);
+        wp_enqueue_script('kopor-admin-settings', KOPOR_URL . 'assets/kopor-admin.js', ['jquery', 'jquery-ui-sortable'], KOPOR_VERSION, true);
         
         wp_localize_script('kopor-admin-settings', 'kopor_ajax', [
             'nonce'    => wp_create_nonce('kopor_ajax_assign'),

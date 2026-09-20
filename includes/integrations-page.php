@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - Integrations Page Controller
- * Version: 13.0.2 (Compliant)
+ * Version: 13.1.0 (Compliant)
  * Handles the tabbed Integrations page with modular integration files
  */
 
@@ -69,7 +69,6 @@ function kopor_render_integrations_page() {
     }
     
     // 2. Main Page Render
-    // COMPLIANCE FIX: Added wp_unslash to $_GET variable before sanitization
     // phpcs:ignore WordPress.Security.NonceVerification.Recommended
     $current_tab = isset($_GET['tab']) ? sanitize_key(wp_unslash($_GET['tab'])) : 'forminator';
     $base_url = admin_url('admin.php?page=kopor-integrations');
@@ -118,7 +117,7 @@ function kopor_render_integrations_page() {
                     break;
 
                 default:
-                    // PRO HOOK: Render the custom tab content
+                    // Render the custom tab content
                     do_action('kopor_integration_tab_content', $current_tab);
                     break;
             }

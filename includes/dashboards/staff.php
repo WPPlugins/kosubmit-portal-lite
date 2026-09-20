@@ -18,7 +18,6 @@ function kopor_staff_dashboard_view() {
 
     $current_user = wp_get_current_user();
     $staff_login  = $current_user->user_login;
-    $all_statuses = kopor_get_submission_statuses();
     
     $roles      = kopor_get_portal_roles();
     $user_roles = (array) $current_user->roles;
@@ -31,6 +30,13 @@ function kopor_staff_dashboard_view() {
     }
 
     $selected_form   = isset($_GET['form_filter']) ? intval(wp_unslash($_GET['form_filter'])) : 0;
+
+    if ($selected_form > 0) {
+        $all_statuses = kopor_get_submission_statuses($selected_form);
+    } else {
+        $all_statuses = kopor_get_all_active_statuses();
+    }
+    
     $selected_client = isset($_GET['client_filter']) ? sanitize_text_field(wp_unslash($_GET['client_filter'])) : '';
     $selected_status = isset($_GET['status_filter']) ? sanitize_text_field(wp_unslash($_GET['status_filter'])) : '';
     $start_date      = isset($_GET['start_date']) ? sanitize_text_field(wp_unslash($_GET['start_date'])) : '';
@@ -247,7 +253,7 @@ function kopor_staff_dashboard_view() {
                 $form_name = $form_obj && isset($form_obj->settings['formName']) ? $form_obj->settings['formName'] : 'Form #' . $entry->form_id;
                 
                 $client_name         = function_exists('kopor_format_field_value') ? kopor_format_field_value($entry->client_name ?: 'N/A') : esc_html($entry->client_name ?: 'N/A');
-                $current_status_slug  = $entry->submission_status ?: 'new_application';
+                $current_status_slug  = $entry->submission_status ?: kopor_get_default_submission_status($entry->form_id);
                 $current_status_label = $all_statuses[$current_status_slug] ?? esc_html__('Status Unknown', 'kosubmit-portal-lite');
                 
                 preg_match('/\(([\d]+%)\)/', $current_status_label, $matches);
@@ -255,7 +261,8 @@ function kopor_staff_dashboard_view() {
 
                 $detail_url = add_query_arg([
                     'entry_id'          => $entry->entry_id, 
-                    'kopor_entry_nonce' => wp_create_nonce('kopor_view_entry_' . $entry->entry_id)
+                    'kopor_entry_nonce' => wp_create_nonce('kopor_view_entry_' . $entry->entry_id),
+                    'cb'                => time()
                 ], get_permalink());
                 
                 $output .= '<div class="kopor-list-row">';
@@ -264,7 +271,9 @@ function kopor_staff_dashboard_view() {
                 $output .= '<div class="kopor-list-cell kopor-list-cell-client" data-label="' . esc_attr__('Client:', 'kosubmit-portal-lite') . '"><strong>' . esc_html($client_name) . '</strong></div>';
                 $output .= '<div class="kopor-list-cell kopor-list-cell-form" data-label="' . esc_attr__('Form:', 'kosubmit-portal-lite') . '" style="font-size: 0.9em; opacity: 0.8;">' . esc_html($form_name) . '</div>';
                 $output .= '<div class="kopor-list-cell kopor-list-cell-date" data-label="' . esc_attr__('Date:', 'kosubmit-portal-lite') . '">' . esc_html(date_i18n(get_option('date_format'), strtotime($entry->date_created))) . '</div>';
-                $output .= '<div class="kopor-list-cell kopor-list-cell-status" data-label="' . esc_attr__('Status:', 'kosubmit-portal-lite') . '"><span class="kopor-status-badge kopor-badge-compact kopor-status-' . esc_attr($current_status_slug) . '" title="' . esc_attr($current_status_label) . '">' . esc_html($compact_status) . '</span></div>';
+                $output .= '<div class="kopor-list-cell kopor-list-cell-status" data-label="' . esc_attr__('Status:', 'kosubmit-portal-lite') . '">';
+                $output .= kopor_render_status_badge($entry->submission_status ?: kopor_get_default_submission_status($entry->form_id), $entry->form_id, true);
+                $output .= '</div>';
                 $output .= '<div class="kopor-list-cell kopor-list-cell-action" data-label=""><a href="' . esc_url($detail_url) . '" class="kopor-btn kopor-btn-primary">' . esc_html__('View Details', 'kosubmit-portal-lite') . '</a></div>';
                 
                 $output .= '</div>'; 
@@ -272,7 +281,6 @@ function kopor_staff_dashboard_view() {
 
             $output .= '</div>'; 
             
-            // COMPLIANCE FIX: Render pagination controls safely
             if (isset($total_entries, $per_page) && $total_entries > 0) {
             $total_pages = ceil($total_entries / $per_page);
             if (function_exists('kopor_render_pagination_links') && $total_pages > 1) {

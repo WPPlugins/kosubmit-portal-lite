@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - Settings & Core Helpers Handler
- * Version: 13.0.2 (Compliant)
+ * Version: 13.1.0 (Compliant)
  * Provides and manages default field mappings, roles, and UI helper functions.
  */
 
@@ -340,7 +340,7 @@ function kopor_get_monitored_form_ids() {
     $main_form_id = get_option('kopor_main_form_id');
     $forms = !empty($main_form_id) ? [ (int) $main_form_id ] : [];
     
-    // PRO HOOK: Allows the Pro add-on to return an array of multiple form IDs
+    // Allows the Pro add-on to return an array of multiple form IDs
     return apply_filters('kopor_monitored_form_ids', $forms);
 }
 
@@ -351,7 +351,7 @@ function kopor_get_form_meta_key($form_id, $key_type) {
     // Fallback to global defaults for Lite
     $meta_key = get_option($key_type);
     
-    // PRO HOOK: Allows Pro to check its workflow array and return the form-specific key
+    // Allows Pro to check its workflow array and return the form-specific key
     return apply_filters('kopor_form_meta_key', $meta_key, $form_id, $key_type);
 }
 
@@ -368,7 +368,7 @@ function kopor_get_secondary_form_id($main_form_id, $type) {
     
     $form_id = isset($option_map[$type]) ? get_option($option_map[$type]) : '';
     
-    // PRO HOOK: Allows Pro to return the specific secondary form tied to this workflow
+    // Allows Pro to return the specific secondary form tied to this workflow
     return apply_filters('kopor_secondary_form_id', $form_id, $main_form_id, $type);
 }
 
