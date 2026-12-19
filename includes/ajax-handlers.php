@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - AJAX Handlers
- * Version: 13.1.0 (Compliant)
+ * Version: 13.2.0 (Compliant)
  * Handles all frontend and backend AJAX requests for the Lite version.
  */
 

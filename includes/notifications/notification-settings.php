@@ -2,7 +2,7 @@
 /**
  * kosubmit portal lite - Notification Settings
  * Admin settings page for managing email notifications
- * Version: 13.1.0 (Compliant)
+ * Version: 13.2.0 (Compliant)
  */
 
 // Exit if accessed directly
@@ -61,7 +61,7 @@ function kopor_render_lite_notification_settings_page() {
             <div class="notice notice-error inline" style="display:block; margin-top:20px; padding:20px; border-left-color:#dc3232;">
                 <h3 style="margin-top:0; color:#dc3232;"><?php esc_html_e('Dependency Missing', 'kosubmit-portal-lite'); ?></h3>
                 <p style="font-size:14px; margin-bottom:15px;">
-                    <?php echo wp_kses_post( __('kreativekabbage kosubmit portal lite requires the <strong>Forminator</strong> plugin to be installed and active.', 'kosubmit-portal-lite') ); ?>
+                    <?php echo wp_kses_post( __('kosubmit portal lite requires the <strong>Forminator</strong> plugin to be installed and active.', 'kosubmit-portal-lite') ); ?>
                 </p>
                 <a href="<?php echo esc_url(wp_nonce_url(self_admin_url('update.php?action=install-plugin&plugin=forminator'), 'install-plugin_forminator')); ?>" class="kopor-btn kopor-btn-primary">
                     <?php esc_html_e('Install/Activate Forminator', 'kosubmit-portal-lite'); ?>

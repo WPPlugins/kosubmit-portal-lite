@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - Upsell & Premium Link Handler
- * Version: 13.1.0 (Compliant)
+ * Version: 13.2.0 (Compliant)
  * Provides purchase links and compliant upsell banners for the Free version.
  * (Arbitrary trialware limits removed per WP.org guidelines).
  */
@@ -11,7 +11,7 @@ defined('ABSPATH') || die;
 
 class kopor_upsell {
 
-    const PRO_PURCHASE_URL = 'https://kreativekabbage.com/kosubmit-client-portal-plugin/#buynow';
+    const PRO_PURCHASE_URL = 'https://kosubmit.com/';
 
     /**
      * Get the URL for upgrading to Pro.

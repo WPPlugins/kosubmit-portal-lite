@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - Activation Handler
- * Version: 13.1.0
+ * Version: 13.2.0
  * Handles plugin activation, dependency checks (Forminator required)
  * Automatically creates necessary User Roles (Client, Staff, Portal Admin)
  */
@@ -121,7 +121,7 @@ function kopor_forminator_dependency_notice() {
 }
 
 /**
- * Add Forminator requirement to kreativekabbage kosubmit portal lite menu pages
+ * Add Forminator requirement to kosubmit portal lite menu pages
  */
 add_action('admin_enqueue_scripts', 'kopor_add_forminator_requirement_notice');
 

@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - Integrations Page Controller
- * Version: 13.1.0 (Compliant)
+ * Version: 13.2.0 (Compliant)
  * Handles the tabbed Integrations page with modular integration files
  */
 
@@ -26,7 +26,7 @@ kopor_load_integration_file(plugin_dir_path(__FILE__) . 'integrations/forminator
 kopor_load_integration_file(plugin_dir_path(__FILE__) . 'integrations/request-integration/request-integration.php');
 
 /**
- * Add Integrations submenu page under kreativekabbage kosubmit portal lite
+ * Add Integrations submenu page under kosubmit portal lite
  */
 add_action('admin_menu', 'kopor_add_integrations_submenu', 11);
 

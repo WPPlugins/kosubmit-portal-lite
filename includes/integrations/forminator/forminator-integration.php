@@ -1,7 +1,7 @@
 <?php
 /**
  * Forminator Integration Tab
- * Version: 13.1.0 (Compliant Free Version)
+ * Version: 13.2.0 (Compliant Free Version)
  * Handles Forminator form integration settings and field mapping for kosubmit portal lite.
  */
 

@@ -2,8 +2,8 @@
 Contributors: kreativekabbage
 Tags: client portal, portal, submission portal
 Requires at least: 6.8
-Tested up to: 7.1.1
-Stable tag: 13.1.0
+Tested up to: 7.2
+Stable tag: 13.2.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -27,7 +27,7 @@ If you use Forminator for applications, orders, or intake forms, you likely stru
 * **Secure & Private:** Clients only see their own data; Staff only see their assigned work.
 * **Automated Notifications:** Basic, professional email alerts for status changes, document uploads, and staff account creation.
 
-**Pro Features (Available at kreativekabbage.com):**
+**Pro Features (Available at kosubmit.com):**
 
 * **Multi-Form Workflows:** Track unlimited intake forms simultaneously with isolated data mappings and document pipelines.
 * **QuickBooks Online Integration:** Automatically generate Customers and Invoices from form submissions.
@@ -42,7 +42,7 @@ If you use Forminator for applications, orders, or intake forms, you likely stru
 2. Upload the `kosubmit-portal-lite` folder to the `/wp-content/plugins/` directory.
 3. Activate the plugin through the 'Plugins' menu in WordPress.
 4. Create a new page (e.g., "Portal") and add the shortcode: `[kopor_portal]`.
-5. Go to **kreativekabbage kosubmit portal lite > Settings** to configure your Forminator field mappings.
+5. Go to **kosubmit portal lite > Settings** to configure your Forminator field mappings.
 
 == Frequently Asked Questions ==
 
@@ -56,7 +56,7 @@ Clients must be logged-in users with the `kopor_client` role. Place the `[kopor_
 The Lite version uses a theme-independent CSS strategy that inherits your site's primary colors. Full manual branding control is available in the Pro version.
 
 = My dashboard isn't updating or deleted items reappear! =
-kreativekabbage kosubmit portal lite displays live, real-time data. You **must** exclude your Portal page URL from all caching plugins (like LiteSpeed, WP Rocket, or W3 Total Cache) and host-level caching. If the page is cached, your clients and staff will see outdated information.
+kosubmit portal lite displays live, real-time data. You **must** exclude your Portal page URL from all caching plugins (like LiteSpeed, WP Rocket, or W3 Total Cache) and host-level caching. If the page is cached, your clients and staff will see outdated information.
 
 == Screenshots ==
 
@@ -66,7 +66,7 @@ kreativekabbage kosubmit portal lite displays live, real-time data. You **must**
 
 == Changelog ==
 
-= 13.1.0 =
+= 13.2.0 =
 
 *Feature: Added a drag-and-drop Custom Status Builder to create, reorder, and define custom workflow stages.
 *Feature: Smart status badges now dynamically render and automatically extract progress percentages for compact views.

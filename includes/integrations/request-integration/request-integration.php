@@ -1,7 +1,7 @@
 <?php
 /**
  * Request Integrations Tab
- * Version: 13.1.0 (Compliant)
+ * Version: 13.2.0 (Compliant)
  * Displays contact information and upsells premium integrations like QBO.
  */
 
@@ -57,7 +57,7 @@ function kopor_render_request_tab() {
             <?php if ( ! apply_filters( 'kopor_is_pro_active', false ) ) : ?>
             <div class="kopor-premium-upsell">
                 <div>
-                <h3><?php esc_html_e('Get more out of kreativekabbage kosubmit portal lite with Pro', 'kosubmit-portal-lite'); ?></h3>
+                <h3><?php esc_html_e('Get more out of kosubmit with PRO version', 'kosubmit-portal-lite'); ?></h3>
                 <p><?php esc_html_e('Integrations, white labeling, advanced settings and more.', 'kosubmit-portal-lite'); ?></p>
                 </div>
             
@@ -77,8 +77,8 @@ function kopor_render_request_tab() {
                 
                 <p style="font-size: 18px; margin: 20px 0;">
                     <strong><?php esc_html_e('Email:', 'kosubmit-portal-lite'); ?></strong> 
-                    <a href="mailto:info@kreativekabbage.com" style="color: #0969da; text-decoration: none; font-weight: 600;">
-                        info@kreativekabbage.com
+                    <a href="mailto:support@kosubmit.com" style="color: #0969da; text-decoration: none; font-weight: 600;">
+                        support@kosubmit.com
                     </a>
                 </p>
                 
@@ -98,7 +98,7 @@ function kopor_render_request_tab() {
                     <strong><?php esc_html_e('Forminator (Free):', 'kosubmit-portal-lite'); ?></strong> <?php esc_html_e('Complete form builder integration with field mapping and automation. Available in the "Forminator" tab.', 'kosubmit-portal-lite'); ?>
                 </p>
                 <p style="margin: 5px 0; color: #0c5460;">
-                    <strong><?php esc_html_e('QuickBooks Online (Pro):', 'kosubmit-portal-lite'); ?></strong> <?php esc_html_e('Available exclusively in kreativekabbage kosubmit portal lite Pro. Seamlessly sync clients and invoices.', 'kosubmit-portal-lite'); ?>
+                    <strong><?php esc_html_e('QuickBooks Online (Pro):', 'kosubmit-portal-lite'); ?></strong> <?php esc_html_e('Available exclusively in kosubmit PRO version. Seamlessly sync clients and invoices.', 'kosubmit-portal-lite'); ?>
                 </p>
             </div>
             

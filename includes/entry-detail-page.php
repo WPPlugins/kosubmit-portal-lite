@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - Entry Detail Page
- * Version: 13.1.0 (Compliant)
+ * Version: 13.2.0 (Compliant)
  * Renders the detail view for a specific form submission.
  */
 

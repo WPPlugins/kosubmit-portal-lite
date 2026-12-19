@@ -2,10 +2,10 @@
 /**
  * Plugin Name:       kosubmit portal lite
  * Description:       Role-aware client portal with form entry dashboards, workflow tracking, and staff assignment.
- * Version:           13.1.0
+ * Version:           13.2.0
  * Author:            kreativekabbage
  * Requires at least: 6.8
- * Tested up to:      7.1.1
+ * Tested up to:      7.2
  * License:           GPLv2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       kosubmit-portal-lite
@@ -127,7 +127,7 @@ function kopor_enqueue_dashboard_admin_assets($hook) {
 add_filter('plugin_action_links_' . plugin_basename(__FILE__), 'kopor_add_pro_action_link');
 function kopor_add_pro_action_link($links) {
     // Fetch the URL from your upsell class, with a safe fallback
-    $url = class_exists('kopor_upsell') ? kopor_upsell::PRO_PURCHASE_URL : 'https://kreativekabbage.com';
+    $url = class_exists('kopor_upsell') ? kopor_upsell::PRO_PURCHASE_URL : 'https://kosubmit.com';
     
     // Updated with the correct text domain: kosubmit-portal-lite
     $pro_link = '<a href="' . esc_url($url) . '" target="_blank" style="color: #c7ae6a; font-weight: bold;">' . esc_html__('Get Pro', 'kosubmit-portal-lite') . '</a>';

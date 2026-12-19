@@ -1,7 +1,7 @@
 <?php
 /**
  * kosubmit portal lite - Core Settings
- * Version: 13.1.0 (Compliant)
+ * Version: 13.2.0 (Compliant)
  * Manages URLs, Page IDs, User Roles, and General Settings.
  */
 
@@ -18,7 +18,7 @@ if ( defined('KOPOR_PATH') ) {
 function kopor_add_portal_settings_menu() {
     $is_pro = apply_filters('kopor_is_pro_active', false);
     $menu_title = $is_pro ? esc_html__('kosubmit portal pro', 'kosubmit-portal-lite') : esc_html__('kosubmit portal lite', 'kosubmit-portal-lite');
-    $page_title = $is_pro ? esc_html__('kreativekabbage kosubmit portal pro', 'kosubmit-portal-lite') : esc_html__('kreativekabbage kosubmit portal lite', 'kosubmit-portal-lite');
+    $page_title = $is_pro ? esc_html__('kosubmit portal pro', 'kosubmit-portal-lite') : esc_html__('kosubmit portal lite', 'kosubmit-portal-lite');
 
     add_menu_page(
         $page_title, 
